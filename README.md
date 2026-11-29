@@ -1,2 +1,172 @@
-# Spot Cancer Cells in Tissue Slides
-Work in progress.
+<p align="center">
+  <img src="assets/banner.svg" width="100%" alt="Animated banner: H and E tissue cells drift while a scanner line sweeps and a Grad-CAM glow pulses over a tumour cluster inside the 32 pixel label window"/>
+</p>
+
+<p align="center">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=20&duration=3500&pause=800&color=38BDF8&center=true&vCenter=true&width=760&lines=Is+there+tumour+in+the+centre+of+this+patch%3F;ConvNeXt+%2B+EfficientNet+on+327%2C680+PCam+patches;Grad-CAM+scored+against+the+32x32+label+window;Runs+on+a+laptop+RTX+4060+and+Kaggle+T4+x2" alt="Typing tagline"/>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-38BDF8?style=for-the-badge" alt="MIT licence"/></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54" alt="Python 3.10+"/>
+  <img src="https://img.shields.io/badge/PyTorch-2.x-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch"/>
+  <img src="https://img.shields.io/badge/timm-1.0-FDEE21?style=for-the-badge&logo=huggingface&logoColor=black" alt="timm"/>
+  <a href="https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides/ci.yml?style=for-the-badge&label=CI" alt="CI status"/></a>
+  <img src="https://img.shields.io/badge/code%20style-ruff-D7FF64?style=for-the-badge&logo=ruff&logoColor=black" alt="ruff"/>
+  <img src="https://img.shields.io/badge/Kaggle-T4%20x2-20BEFF?style=for-the-badge&logo=kaggle&logoColor=white" alt="Kaggle T4 x2"/>
+</p>
+
+## TL;DR
+
+PatchCamelyon (PCam) has 327,680 lymph-node patches of 96x96 px. A patch is "tumour" only if its **central
+32x32 px** contains tumour. We fine-tune ImageNet ConvNeXt-Tiny and EfficientNet-B2 with all augmentation
+on the GPU, on one laptop RTX 4060 and on free Kaggle T4 x2. Because the label lives in the centre, Grad-CAM
+explanations can be **measured**, not just looked at: we score how much of each heat map lands in the label
+window and run the model-randomisation sanity check. Every number below is generated from `results/`.
+
+<p align="center">
+  <img src="assets/results.svg" width="100%" alt="Animated bar chart: PCam test AUC of each model with eight-view test-time augmentation, and the share of Grad-CAM inside the label window"/>
+</p>
+
+## Results (PCam official test split, 32,768 patches)
+
+<!-- RESULTS:START -->
+<!-- RESULTS:END -->
+
+AUC with and without eight-view dihedral test-time augmentation (TTA); accuracy and NLL with TTA. Reference:
+the PCam repository lists AUC 0.963 / accuracy 89.8% for the P4M-DenseNet of Veeling et al. (2018).
+Bootstrap intervals, ablations and the Kaggle leaderboard score are in the paper and in
+[`results/generated/numbers.tex`](results/generated/numbers.tex).
+
+## Where does the model look?
+
+<p align="center">
+  <img src="assets/gradcam.gif" width="85%" alt="Grad-CAM heat maps fading in and out over PCam test patches; the blue square is the 32 by 32 label window"/>
+</p>
+
+<p align="center">
+  <img src="figures/gradcam_examples.png" width="100%" alt="Grid of test patches with Grad-CAM from the trained model and from the same network with random weights"/>
+</p>
+
+The blue square is the label window. For a faithful explanation of a tumour call, the heat should sit there.
+A uniform map puts 1/9 = 0.111 of its mass in that window. Bottom row: the same network with random weights,
+which should give unrelated maps (Adebayo et al., 2018).
+
+## Method
+
+<p align="center">
+  <img src="assets/pipeline.svg" width="100%" alt="Animated pipeline: patch, GPU augmentation, upscale, backbone with TTA, Grad-CAM check"/>
+</p>
+
+```mermaid
+flowchart LR
+    A[PCam HDF5<br/>96x96 uint8] -->|prepare_data.py| B[(memory-mapped .npy)]
+    B -->|random batch| C[GPU augment<br/>D4, rotation, shift,<br/>HED + colour jitter]
+    C --> D[x2 upscale<br/>192 px]
+    D --> E[ConvNeXt-T / EfficientNet-B2<br/>ImageNet pretrained, EMA]
+    E -->|best val AUC| F[D4 TTA x8]
+    F --> G[Ensemble]
+    E --> H[Grad-CAM]
+    H --> I[centre-mass ratio<br/>vs label window]
+    H --> J[randomisation<br/>sanity check]
+```
+
+| Choice | Why |
+|---|---|
+| Upscale 96 to 192 px | small patches lose detail through stride-32 backbones; the label window becomes the central 2x2 feature cells |
+| GPU augmentation from a memory map | a CPU pipeline is the bottleneck for 96 px patches on a laptop |
+| D4 augmentation and 8-view TTA | tissue has no orientation; all 8 rotations/reflections keep the label |
+| HED stain jitter | stain colour varies between labs and scanners (Tellez et al., 2019) |
+| EMA weights, checkpoint by validation AUC | stable selection without touching the test split |
+| Grad-CAM centre-mass ratio | PCam's label rule tells us where the evidence must be |
+
+## Two notebooks
+
+| Notebook | Hardware | What it does |
+|---|---|---|
+| [`notebooks/01_local_gpu_pcam.ipynb`](notebooks/01_local_gpu_pcam.ipynb) | 1 x RTX 4060 Laptop (8 GB) | PCam benchmark: data, smoke test, 6 training runs, ensembles, Grad-CAM analysis, figures, paper numbers |
+| [`notebooks/02_kaggle_t4x2.ipynb`](notebooks/02_kaggle_t4x2.ipynb) | Kaggle GPU T4 x2 | trains two backbones at once (one per GPU), D4-TTA ensemble, `submission.csv` for the competition; `DATA_SOURCE="pcam"` runs the benchmark instead |
+
+Both notebooks call the same scripts, so local and Kaggle runs use identical code.
+
+## Quickstart
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130
+.venv\Scripts\python -m pip install -e ".[dev]"
+.venv\Scripts\python -m pytest -q
+```
+
+```powershell
+kaggle datasets download andrewmvd/metastatic-tissue-classification-patchcamelyon -p data/pcam_raw --unzip
+.venv\Scripts\python scripts/prepare_data.py pcam --raw data/pcam_raw --out data/pcam
+.venv\Scripts\python scripts/train.py --config configs/convnext_tiny_192.yaml --data data/pcam --seed 0
+```
+
+Pick the CUDA wheel that matches your driver (see pytorch.org). The official PCam files from
+[Zenodo](https://zenodo.org/record/2546921) work too: gunzip them into `data/pcam_raw/`.
+
+<details>
+<summary><b>Repository structure</b></summary>
+
+| Path | Contents |
+|---|---|
+| `src/cancerspot/` | `data` (conversion, memory-mapped batches), `augment` (GPU D4, affine, HED, colour), `model` (timm factory, EMA), `engine` (train, predict, TTA), `metrics` (AUC, bootstrap), `gradcam` (Grad-CAM, centre ratio, randomisation check), `utils` (seed, run metadata) |
+| `scripts/` | `prepare_data.py`, `train.py`, `ensemble.py`, `gradcam_analysis.py`, `make_figures.py`, `make_paper_numbers.py`, `make_readme_assets.py`, `kaggle_run.py`, `build_notebooks.py`, `execute_notebook.py` |
+| `configs/` | one YAML per experiment; `base.yaml` holds the shared defaults |
+| `notebooks/` | the two runnable notebooks (generated by `scripts/build_notebooks.py`) |
+| `results/` | one folder per run: `meta.json` (config, seed, commit, hardware), `history.csv`, `metrics.json`, test predictions; `generated/` holds the tables and LaTeX macros |
+| `figures/` | PDF + PNG figures from `scripts/make_figures.py` |
+| `assets/` | animated banner, pipeline, results card, Grad-CAM GIF |
+| `tests/` | unit tests and an end-to-end CPU smoke test (under 1 minute) |
+| `docs/` | experiment log |
+</details>
+
+<details>
+<summary><b>Reproducing every experiment</b></summary>
+
+1. Run `notebooks/01_local_gpu_pcam.ipynb` top to bottom, or `make all` on Linux. Finished runs are skipped,
+   so it can be resumed. On the RTX 4060 Laptop one ConvNeXt-T run (3 epochs at 192 px, plus TTA evaluation)
+   takes about 50 minutes; the whole notebook about 4.5 hours.
+2. Kaggle: `python scripts/kaggle_run.py stage-code`, `push-code`, `stage-kernel`, `push-kernel`, then
+   `output` to fetch the results and `submit` to score `submission.csv` (late submission).
+3. `python scripts/make_figures.py`, `make_paper_numbers.py` and `make_readme_assets.py` regenerate every
+   figure, table and number in this README and in the paper.
+
+Checkpoints are not committed (size); test predictions are, so all tables and ensembles can be rebuilt
+without a GPU.
+</details>
+
+## Limitations
+
+Patch-level results only (no slide or patient aggregation); data from two Camelyon16 centres; ablations use
+one seed; Grad-CAM is coarse (6x6 feature map). This is a research benchmark, not a medical device.
+
+## Citation
+
+```bibtex
+@software{azmi2026spotcancer,
+  author  = {Azmi, Azizul Abedin},
+  title   = {Spot Cancer Cells in Tissue Slides: transfer learning and checkable Grad-CAM on PatchCamelyon},
+  year    = {2026},
+  version = {1.0.0},
+  url     = {https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides}
+}
+```
+
+Please also cite PCam (Veeling et al., 2018, arXiv:1806.03962) and Camelyon16 (Ehteshami Bejnordi et al.,
+JAMA 2017, doi:10.1001/jama.2017.14585).
+
+## License and acknowledgments
+
+Code: MIT ([LICENSE](LICENSE)). PCam data: CC0. Competition data: Kaggle competition rules.
+Pretrained weights come from timm and keep their own licences. Thanks to the PCam and Camelyon16 authors and
+to Kaggle for free GPU time.
+
+## AI-use disclosure
+
+Claude (Opus 5.5, Anthropic), accessed through Claude Code, was used to write and debug code, run
+experiments under the author's supervision, generate figures, and draft and edit parts of the manuscript.
+The author designed the study, directed all work, verified the code, results and every reference, and takes
+full responsibility for the content.

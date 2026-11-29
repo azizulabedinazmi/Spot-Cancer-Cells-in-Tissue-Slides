@@ -24,6 +24,7 @@ OKABE = ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#F0E
 plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False,
                      "savefig.bbox": "tight", "figure.dpi": 120})
 LABELS = {
+    "pilot_convnext_tiny_192_e6_seed0": "ConvNeXt-T 192 px, 6-epoch pilot",
     "convnext_tiny_192_seed0": "ConvNeXt-T 192 px",
     "convnext_tiny_96_seed0": "ConvNeXt-T 96 px",
     "convnext_tiny_192_nohed_seed0": "ConvNeXt-T 192 px, no HED",

@@ -70,7 +70,9 @@ for s in ("train", "valid", "test"):
     ("code", """run("-m", "pytest", "-q")"""),
     ("md", """## 3. Training runs
 **Main model:** ImageNet-22k pretrained ConvNeXt-Tiny, input 96 -> 192 px, AdamW + cosine, EMA weights,
-GPU augmentation (D4, rotation, small shift, HED stain jitter, colour jitter), 6 epochs, 3 seeds.
+GPU augmentation (D4, rotation, small shift, HED stain jitter, colour jitter), 3 epochs, 3 seeds.
+A 6-epoch pilot (`configs/pilot_convnext_tiny_192_e6.yaml`, kept in `results/pilot_*`) peaked on
+validation AUC at epoch 2 and then overfit, so every run uses 3 epochs (decided on validation data only).
 The checkpoint is selected on **validation** AUC only; the test split is touched once at the end.
 
 **Ablations (seed 0):** no upscaling (96 px), no HED stain jitter. **Second backbone:** EfficientNet-B2

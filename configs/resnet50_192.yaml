@@ -3,12 +3,12 @@ name: resnet50_192
 model: resnet50.a1_in1k
 pretrained: true
 img_size: 192
-epochs: 6
+epochs: 3              # pilot (configs/pilot_convnext_tiny_192_e6.yaml): val AUC peaked at epoch 2 of 6
 batch_size: 128
 eval_batch_size: 256
 lr: 0.001
 weight_decay: 0.05
-warmup_epochs: 0.5
+warmup_epochs: 0.3
 label_smoothing: 0.0
 drop_rate: 0.2
 drop_path_rate: 0.1
