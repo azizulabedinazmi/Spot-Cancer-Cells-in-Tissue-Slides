@@ -131,8 +131,13 @@ import os, subprocess, sys, tarfile, glob
 from pathlib import Path
 REPO = Path("/kaggle/working/cancerspot")
 if not REPO.exists():
+    # Kaggle unpacks archives in datasets, so look for the unpacked tree first, then the tarball
+    inits = glob.glob("/kaggle/input/**/src/cancerspot/__init__.py", recursive=True)
     tars = glob.glob("/kaggle/input/**/cancerspot_code.tar", recursive=True)
-    if tars:
+    if inits:
+        import shutil
+        shutil.copytree(Path(inits[0]).parents[2], REPO)
+    elif tars:
         REPO.mkdir(parents=True); tarfile.open(tars[0]).extractall(REPO)
     else:
         subprocess.run(["git", "clone", "--depth", "1",

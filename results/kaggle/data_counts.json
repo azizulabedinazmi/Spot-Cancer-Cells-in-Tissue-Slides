@@ -1,0 +1,9 @@
+{
+  "train_labels.csv": {
+    "rows": 220025,
+    "positives": 89117
+  },
+  "sample_submission.csv": {
+    "rows": 57458
+  }
+}

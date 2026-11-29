@@ -87,6 +87,32 @@ def submissions():
     return list(csv.DictReader(io.StringIO("\n".join(lines))))
 
 
+def counts():
+    """Row counts of train_labels.csv and sample_submission.csv -> results/kaggle/data_counts.json."""
+    import zipfile
+
+    import pandas as pd
+
+    d = ROOT / "data" / "kaggle_meta"
+    d.mkdir(parents=True, exist_ok=True)
+    res = {}
+    for f in ("train_labels.csv", "sample_submission.csv"):
+        if not (d / f).exists():
+            sh("competitions", "download", "-c", COMP, "-f", f, "-p", d)
+            z = d / (f + ".zip")
+            if z.exists():
+                zipfile.ZipFile(z).extractall(d)
+                z.unlink()
+        df = pd.read_csv(d / f)
+        res[f] = {"rows": len(df)}
+        if "label" in df and f == "train_labels.csv":
+            res[f]["positives"] = int(df["label"].sum())
+    out = ROOT / "results" / "kaggle" / "data_counts.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(res, indent=2))
+    print(res)
+
+
 def submit(file, tag, msg):
     sh("competitions", "submit", "-c", COMP, "-f", file, "-m", msg)
     for _ in range(60):
@@ -107,7 +133,8 @@ def submit(file, tag, msg):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["stage-code", "push-code", "stage-kernel", "push-kernel", "status", "output", "submit"])
+    cmds = ["stage-code", "push-code", "stage-kernel", "push-kernel", "status", "output", "submit", "counts"]
+    ap.add_argument("cmd", choices=cmds)
     ap.add_argument("--new", action="store_true")
     ap.add_argument("--pcam", action="store_true")
     ap.add_argument("--file")
@@ -132,5 +159,7 @@ if __name__ == "__main__":
         dst = ROOT / "results" / "kaggle" / slug.split("/")[1]
         dst.mkdir(parents=True, exist_ok=True)
         sh("kernels", "output", slug, "-p", dst)
+    elif a.cmd == "counts":
+        counts()
     elif a.cmd == "submit":
         submit(a.file, a.tag, a.message)

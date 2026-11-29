@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Spot Cancer Cells in Tissue Slides: transfer learning and checkable Grad-CAM on PatchCamelyon"
+authors:
+  - family-names: Azmi
+    given-names: Azizul Abedin
+    affiliation: Independent Researcher
+    orcid: "https://orcid.org/0009-0003-5269-6900"
+version: 1.0.0
+date-released: 2026-11-29
+license: MIT
+repository-code: "https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides"
+keywords:
+  - computational pathology
+  - PatchCamelyon
+  - transfer learning
+  - Grad-CAM
+  - explainable AI

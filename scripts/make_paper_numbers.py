@@ -150,6 +150,12 @@ if __name__ == "__main__":
                 if tag:
                     tex += macro(f"kaggle{tag}Private", f"{float(s['private']):.4f}") + macro(f"kaggle{tag}Public", f"{float(s['public']):.4f}")
 
+    kc = R / "kaggle" / "data_counts.json"
+    if kc.exists():
+        c = json.loads(kc.read_text())
+        tex += macro("kaggleNTrainAll", f"{c['train_labels.csv']['rows']:,}")
+        tex += macro("kaggleNTest", f"{c['sample_submission.csv']['rows']:,}")
+
     (out / "numbers.tex").write_text(tex)
     print(tex)
     if a.paper_dir:
