@@ -150,6 +150,16 @@ if __name__ == "__main__":
                 if tag:
                     tex += macro(f"kaggle{tag}Private", f"{float(s['private']):.4f}") + macro(f"kaggle{tag}Public", f"{float(s['public']):.4f}")
 
+    ph = R / "pilot_convnext_tiny_192_e6_seed0" / "history.csv"
+    if ph.exists():
+        import pandas as pd
+
+        h = pd.read_csv(ph)
+        tex += macro("pilotValBest", f4(h.val_auc.max())) + macro("pilotValLast", f4(h.val_auc.iloc[-1]))
+        tex += macro("pilotBestEpoch", str(int(h.val_auc.idxmax()) + 1)) + macro("pilotEpochs", str(len(h)))
+        pm = load("pilot_convnext_tiny_192_e6_seed0")
+        tex += macro("pilotTestAuc", f4(pm["test_d4"]["auc"])) + macro("pilotTestAucNoTTA", f4(pm["test_none"]["auc"]))
+
     kc = R / "kaggle" / "data_counts.json"
     if kc.exists():
         c = json.loads(kc.read_text())
