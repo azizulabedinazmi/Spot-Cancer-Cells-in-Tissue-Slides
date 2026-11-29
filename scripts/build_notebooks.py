@@ -145,6 +145,7 @@ if not REPO.exists():
         subprocess.run(["git", "clone", "--depth", "1",
                         "https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides.git", str(REPO)], check=True)
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-e", str(REPO), "--no-deps"], check=True)
+sys.path.insert(0, str(REPO / "src"))  # the running kernel does not see a fresh editable install
 commit_file = REPO / "COMMIT"
 if commit_file.exists():
     os.environ["CANCERSPOT_COMMIT"] = commit_file.read_text().strip()

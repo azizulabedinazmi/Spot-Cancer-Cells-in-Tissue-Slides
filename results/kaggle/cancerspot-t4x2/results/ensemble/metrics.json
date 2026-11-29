@@ -1,0 +1,15 @@
+{
+  "runs": [
+    "/kaggle/working/results/convnext_tiny_192_seed0",
+    "/kaggle/working/results/effnet_b2_192_seed0"
+  ],
+  "tta": "d4",
+  "valid": {
+    "auc": 0.9975965867020897,
+    "acc": 0.9818661091669317,
+    "nll": 0.05474651437791882,
+    "sensitivity": 0.9711624775583483,
+    "specificity": 0.9891528531051867,
+    "n": 22003
+  }
+}

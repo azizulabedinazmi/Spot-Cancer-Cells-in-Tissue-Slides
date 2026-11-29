@@ -1,0 +1,29 @@
+[
+  {
+    "tag": "TwoModel",
+    "file": "results/kaggle/cancerspot-t4x2/submission.csv",
+    "message": "cancerspot t4x2 convnext_tiny_192 + effnet_b2_192 D4 TTA (commit e6d2d9c)",
+    "date": "2026-11-29 14:24:42.537000",
+    "public": "0.9727",
+    "private": "0.9715",
+    "status": "SubmissionStatus.COMPLETE"
+  },
+  {
+    "tag": "KgConvnext",
+    "file": "results/kaggle/cancerspot-t4x2/submission_convnext_tiny_192_seed0.csv",
+    "message": "cancerspot t4x2 convnext_tiny_192 only, D4 TTA",
+    "date": "2026-11-29 14:25:24.107000",
+    "public": "0.9706",
+    "private": "0.9690",
+    "status": "SubmissionStatus.COMPLETE"
+  },
+  {
+    "tag": "KgEffnet",
+    "file": "results/kaggle/cancerspot-t4x2/submission_effnet_b2_192_seed0.csv",
+    "message": "cancerspot t4x2 effnet_b2_192 only, D4 TTA",
+    "date": "2026-11-29 14:25:51.657000",
+    "public": "0.9690",
+    "private": "0.9655",
+    "status": "SubmissionStatus.COMPLETE"
+  }
+]

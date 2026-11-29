@@ -1,0 +1,54 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+ep 0 step 200/9282 loss 0.4086 242 img/s
+ep 0 step 400/9282 loss 0.3308 257 img/s
+ep 0 step 600/9282 loss 0.2981 263 img/s
+ep 0 step 800/9282 loss 0.2767 267 img/s
+ep 0 step 1000/9282 loss 0.2604 269 img/s
+ep 0 step 1200/9282 loss 0.2468 271 img/s
+ep 0 step 1400/9282 loss 0.2358 272 img/s
+== epoch 0: {'epoch': 0, 'train_loss': 0.2294032509910074, 'val_auc': 0.990527907842177, 'val_acc': 0.9611871108485207, 'val_nll': 0.11138593800691962, 'epoch_sec': 763.8898119926453, 'img_per_sec': 259.22063180087474}
+ep 1 step 1600/9282 loss 0.1659 276 img/s
+ep 1 step 1800/9282 loss 0.1603 280 img/s
+ep 1 step 2000/9282 loss 0.1602 280 img/s
+ep 1 step 2200/9282 loss 0.1575 280 img/s
+ep 1 step 2400/9282 loss 0.1535 280 img/s
+ep 1 step 2600/9282 loss 0.1515 280 img/s
+ep 1 step 2800/9282 loss 0.1490 280 img/s
+ep 1 step 3000/9282 loss 0.1474 279 img/s
+== epoch 1: {'epoch': 1, 'train_loss': 0.14677858024922277, 'val_auc': 0.9936605891064715, 'val_acc': 0.9697314002636004, 'val_nll': 0.08995799484323193, 'epoch_sec': 734.7902550697327, 'img_per_sec': 269.48642623561585}
+ep 2 step 3200/9282 loss 0.1260 280 img/s
+ep 2 step 3400/9282 loss 0.1285 279 img/s
+ep 2 step 3600/9282 loss 0.1268 279 img/s
+ep 2 step 3800/9282 loss 0.1246 279 img/s
+ep 2 step 4000/9282 loss 0.1218 279 img/s
+ep 2 step 4200/9282 loss 0.1201 279 img/s
+ep 2 step 4400/9282 loss 0.1195 279 img/s
+ep 2 step 4600/9282 loss 0.1183 279 img/s
+== epoch 2: {'epoch': 2, 'train_loss': 0.11822922371265267, 'val_auc': 0.9950784837239997, 'val_acc': 0.9740944416670454, 'val_nll': 0.07896975273529222, 'epoch_sec': 735.6845262050629, 'img_per_sec': 269.1588484171279}
+ep 3 step 4800/9282 loss 0.1008 281 img/s
+ep 3 step 5000/9282 loss 0.0988 280 img/s
+ep 3 step 5200/9282 loss 0.0976 280 img/s
+ep 3 step 5400/9282 loss 0.0972 280 img/s
+ep 3 step 5600/9282 loss 0.0979 280 img/s
+ep 3 step 5800/9282 loss 0.0965 280 img/s
+ep 3 step 6000/9282 loss 0.0953 280 img/s
+== epoch 3: {'epoch': 3, 'train_loss': 0.09463033547327548, 'val_auc': 0.9959461798757957, 'val_acc': 0.9769122392401036, 'val_nll': 0.07076995134107197, 'epoch_sec': 735.1263389587402, 'img_per_sec': 269.3632228604878}
+ep 4 step 6200/9282 loss 0.0895 274 img/s
+ep 4 step 6400/9282 loss 0.0852 279 img/s
+ep 4 step 6600/9282 loss 0.0826 279 img/s
+ep 4 step 6800/9282 loss 0.0793 279 img/s
+ep 4 step 7000/9282 loss 0.0789 278 img/s
+ep 4 step 7200/9282 loss 0.0779 278 img/s
+ep 4 step 7400/9282 loss 0.0778 279 img/s
+ep 4 step 7600/9282 loss 0.0769 279 img/s
+== epoch 4: {'epoch': 4, 'train_loss': 0.07640938118519171, 'val_auc': 0.9966359336666537, 'val_acc': 0.9787756215061583, 'val_nll': 0.06560663913746564, 'epoch_sec': 735.085741519928, 'img_per_sec': 269.37809938516824}
+ep 5 step 7800/9282 loss 0.0593 279 img/s
+ep 5 step 8000/9282 loss 0.0627 281 img/s
+ep 5 step 8200/9282 loss 0.0637 281 img/s
+ep 5 step 8400/9282 loss 0.0645 281 img/s
+ep 5 step 8600/9282 loss 0.0642 280 img/s
+ep 5 step 8800/9282 loss 0.0637 279 img/s
+ep 5 step 9000/9282 loss 0.0642 279 img/s
+ep 5 step 9200/9282 loss 0.0640 278 img/s
+== epoch 5: {'epoch': 5, 'train_loss': 0.06384305638226824, 'val_auc': 0.9968225502891169, 'val_acc': 0.9800936235967822, 'val_nll': 0.06406139004007867, 'epoch_sec': 738.3098795413971, 'img_per_sec': 268.2017474764249}
+final: {'selected_epoch': 5, 'train_hours': 1.234771524866422, 'valid_none': 0.9968225502891169, 'valid_d4': 0.9970653438977839}
