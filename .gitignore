@@ -1,0 +1,25 @@
+# Secrets
+.env
+kaggle.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Data, weights, Kaggle staging (large or regenerated)
+data/
+checkpoints/
+*.pt
+*.pth
+*.safetensors
+*.h5
+*.npy
+!results/**/*.npy
+COMMIT

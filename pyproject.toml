@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cancerspot"
+version = "1.0.0"
+description = "Explainable transfer learning for lymph-node metastasis detection on PatchCamelyon, with Grad-CAM checks"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Azizul Abedin Azmi" }]
+dependencies = [
+  "torch>=2.4",
+  "torchvision>=0.19",
+  "timm>=1.0",
+  "numpy>=1.26",
+  "pandas>=2.0",
+  "scikit-learn>=1.4",
+  "scipy>=1.11",
+  "h5py>=3.10",
+  "pillow>=10.0",
+  "pyyaml>=6.0",
+  "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "nbformat>=5.9", "nbclient>=0.10", "ipykernel>=6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+per-file-ignores = { "scripts/build_notebooks.py" = ["E501"], "scripts/make_paper_numbers.py" = ["E501"] }
+ignore = ["E731"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
