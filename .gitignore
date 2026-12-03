@@ -24,3 +24,13 @@ checkpoints/
 !results/**/*.npy
 COMMIT
 *.seen
+
+# LaTeX build files (paper/cancerspot_paper.pdf is the shipped PDF)
+paper/main.pdf
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out

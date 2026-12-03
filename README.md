@@ -176,7 +176,42 @@ without a GPU.
 Patch-level results only (no slide or patient aggregation); data from two Camelyon16 centres; ablations use
 one seed; Grad-CAM is coarse (6x6 feature map). This is a research benchmark, not a medical device.
 
+## Paper
+
+<p align="center">
+  <a href="paper/cancerspot_paper.pdf"><img src="https://img.shields.io/badge/Paper-PDF%20(two--column)-0369A1?style=for-the-badge" alt="Paper PDF"/></a>
+  <a href="paper/index.html"><img src="https://img.shields.io/badge/Paper-web%20version-38BDF8?style=for-the-badge" alt="Paper web version"/></a>
+</p>
+
+*Where Does the Model Look? Transfer-Learned Metastasis Detection on PatchCamelyon Relies on Context Outside
+the Label Window.* The paper lives in this repository: [`paper/main.tex`](paper/main.tex) (LaTeX source,
+style in `paper/cancerspot.sty`), [`paper/cancerspot_paper.pdf`](paper/cancerspot_paper.pdf) (two-column PDF)
+and [`paper/index.html`](paper/index.html) (responsive web version with light and dark mode, built from the
+same source by `paper/build_html.py`). Every number in both comes from `results/generated/numbers.tex`.
+References were checked one by one: [`paper/references_check.md`](paper/references_check.md).
+
+```powershell
+.venv\Scripts\python scripts/make_paper_numbers.py --paper-dir paper
+.venv\Scripts\python scripts/make_figures.py --paper-dir paper/figures
+cd paper; latexmk -pdf main.tex; cd ..
+.venv\Scripts\python paper/build_html.py
+```
+
 ## Citation
+
+Paper (works with any BibTeX style):
+
+```bibtex
+@misc{azmi2026wherelook,
+  author       = {Azmi, Azizul Abedin},
+  title        = {Where Does the Model Look? Transfer-Learned Metastasis Detection on {PatchCamelyon} Relies on Context Outside the Label Window},
+  year         = {2026},
+  howpublished = {\url{https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides}},
+  note         = {Preprint}
+}
+```
+
+Code (`@software` is a biblatex type; classic BibTeX styles treat it as `@misc`):
 
 ```bibtex
 @software{azmi2026spotcancer,

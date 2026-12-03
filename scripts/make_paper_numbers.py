@@ -1,6 +1,6 @@
 """Turn results/ into LaTeX macros + tables (paper) and a Markdown table (README).
 
-    python scripts/make_paper_numbers.py [--paper-dir "../../Latex Paper Formate & Files/paper"]
+    python scripts/make_paper_numbers.py [--paper-dir paper]
 
 Writes results/generated/{numbers.tex, table_main.tex, table_ablation.tex, table_main.md} and,
 with --paper-dir, copies them to <paper-dir>/generated/. Missing runs are skipped, never invented.

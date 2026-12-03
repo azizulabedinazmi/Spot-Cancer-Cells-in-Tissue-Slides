@@ -37,7 +37,7 @@ extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "W"]
-per-file-ignores = { "scripts/build_notebooks.py" = ["E501"], "scripts/make_paper_numbers.py" = ["E501"] }
+per-file-ignores = { "scripts/build_notebooks.py" = ["E501"], "scripts/make_paper_numbers.py" = ["E501"], "paper/build_html.py" = ["E501"] }
 ignore = ["E731"]
 
 [tool.pytest.ini_options]

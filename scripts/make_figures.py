@@ -1,6 +1,6 @@
 """Every figure in the README and paper (PDF for LaTeX, PNG for GitHub). Okabe-Ito palette.
 
-    python scripts/make_figures.py --data data/pcam [--paper-dir "<paper>/figures"]
+    python scripts/make_figures.py --data data/pcam [--paper-dir paper/figures]
 """
 
 import argparse

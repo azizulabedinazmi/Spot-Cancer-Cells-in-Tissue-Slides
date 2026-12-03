@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Does the Model Look? Transfer-Learned Metastasis Detection on PatchCamelyon Relies on Context Outside the Label Window</title>
+<meta name="description" content="ConvNeXt and EfficientNet on 327,680 histology patches, checked with occlusion, Grad-CAM and the Kaggle leaderboard">
+<meta name="author" content="Azizul Abedin Azmi">
+<style>
+:root{--bg:#ffffff;--fg:#1e293b;--muted:#64748b;--line:#e2e8f0;--card:#f8fafc;--tint:#f0f7fc;--acc:#0369a1;--sky:#38bdf8;
+--mag:#c026d3;--amb:#d97706;--navy:#0b1020;--code:#0f172a}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--fg:#e2e8f0;--muted:#94a3b8;--line:#1e293b;--card:#111827;
+--tint:#0f1b2d;--acc:#38bdf8;--code:#e2e8f0}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+-webkit-font-smoothing:antialiased}
+h1,h2,h3,.sans,figcaption,nav,.kw,th,td,.findings,.hero{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.hero{background:radial-gradient(1200px 400px at 85% -10%,#1e3a8a55,transparent),var(--navy);color:#fff;padding:56px 20px 40px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--sky) 0 66%,var(--mag) 66% 88%,var(--amb) 88%)}
+.hero .in{max-width:1180px;margin:0 auto}
+.hero .tag{color:var(--sky);font-weight:700;letter-spacing:.12em;font-size:13px;text-transform:uppercase}
+.hero h1{font-size:clamp(28px,4.4vw,46px);line-height:1.15;margin:12px 0 14px;max-width:950px;letter-spacing:-.01em}
+.hero .sub{color:#bae6fd;font-size:clamp(16px,2vw,19px);max-width:820px;margin:0 0 22px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:15px;color:#cbd5e1}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid #334155;color:#fff;font-weight:600;font-size:14px}
+.btn.p{background:var(--sky);border-color:var(--sky);color:var(--navy)}.btn:hover{text-decoration:none;filter:brightness(1.1)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0;font-size:14px}
+nav.toc b{display:block;color:var(--muted);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+nav.toc a{display:block;color:var(--muted);padding:4px 0 4px 12px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a.l2{padding-left:24px;font-size:13px}nav.toc a.on{color:var(--acc);border-left-color:var(--acc);font-weight:600}
+main{padding:28px 0 80px;max-width:780px}
+h2{font-size:28px;line-height:1.25;margin:56px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--sky)}
+h3{font-size:21px;margin:36px 0 10px}
+.num{color:var(--acc);margin-right:12px;font-variant-numeric:tabular-nums}
+.runin{font-family:"Segoe UI",system-ui,sans-serif;color:var(--acc)}
+.abstract{background:var(--tint);border-left:4px solid var(--acc);border-radius:6px;padding:6px 24px 14px;margin-top:8px}
+.abstract h2{border:0;margin:14px 0 4px;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.kw{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.kw span{font-size:13px;padding:3px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.findings{border:1px solid var(--sky);border-radius:10px;padding:4px 22px 10px;margin:22px 0;background:linear-gradient(180deg,#38bdf814,transparent)}
+.findings h2{border:0;font-size:18px;margin:14px 0 4px}.findings ul{padding-left:20px;font-size:16px}
+.findings li{margin:6px 0}
+ul{padding-left:22px}li{margin:6px 0}
+figure{margin:30px 0}figure.fig img{width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--line)}
+figcaption{font-size:14.5px;color:var(--muted);line-height:1.55;margin-top:10px}figure.tab figcaption{margin:0 0 10px}
+.fl{font-weight:700;color:var(--acc)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
+th{background:var(--card);text-align:left;font-weight:600}th,td{padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td:not(:first-child),th:not(:first-child){text-align:right}tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--tint)}
+.eq{position:relative;overflow-x:auto;margin:18px 0;padding:6px 48px 6px 0}.eqn{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);padding:1px 5px;border-radius:4px;color:var(--code);word-break:break-word}
+.cite{white-space:nowrap}
+ol.refs{font-size:15px;padding-left:22px}ol.refs li{margin:10px 0;word-break:break-word}.rt{font-weight:600}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:26px 20px 50px;text-align:center}
+.top{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;
+display:grid;place-items:center;font:700 20px/1 system-ui;opacity:0;pointer-events:none;transition:opacity .2s}
+.top.show{opacity:.9;pointer-events:auto}
+.wrap>*{min-width:0}
+@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}nav.toc{position:static;max-height:none;padding:18px 0 0}
+nav.toc details{border:1px solid var(--line);border-radius:8px;padding:10px 14px}nav.toc summary{cursor:pointer;font-weight:600}}
+@media (min-width:981px){nav.toc summary{display:none}nav.toc details>div{display:block}}
+@media (max-width:600px){body{font-size:16px}h2{font-size:23px;margin-top:44px}h3{font-size:19px}.hero{padding:40px 18px 30px}
+.wrap{padding:0 16px}.abstract{padding:4px 16px 10px}.findings{padding:4px 16px 8px}}
+@media print{nav.toc,.top,.hero .btn{display:none}.wrap{display:block}.hero{background:#0b1020;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},chtml:{scale:0.95}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+</head>
+<body>
+<header class="hero"><div class="in">
+<div class="tag">Preprint &middot; PatchCamelyon &middot; explainability</div>
+<h1>Where Does the Model Look? Transfer-Learned Metastasis Detection on PatchCamelyon Relies on Context Outside the Label Window</h1>
+<p class="sub">ConvNeXt and EfficientNet on 327,680 histology patches, checked with occlusion, Grad-CAM and the Kaggle leaderboard</p>
+<div class="meta">
+<a href="https://orcid.org/0009-0003-5269-6900" style="color:#fff;font-weight:600">Azizul Abedin Azmi</a>
+<span>Independent Researcher, Dhaka, Bangladesh</span>
+<a class="btn p" href="cancerspot_paper.pdf">PDF</a>
+<a class="btn" href="https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides">Code</a>
+<a class="btn" href="https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides/tree/main/notebooks">Notebooks</a>
+</div></div></header>
+<div class="wrap">
+<nav class="toc"><details open><summary>Contents</summary><div><b>Contents</b><a class="l1" href="#s-introduction">1 Introduction</a><a class="l1" href="#s-related-work">2 Related Work</a><a class="l1" href="#s-method">3 Method</a><a class="l2" href="#s-3-1">3.1 Task</a><a class="l2" href="#s-3-2">3.2 Model and training</a><a class="l2" href="#s-3-3">3.3 GPU augmentation</a><a class="l2" href="#s-3-4">3.4 Test-time augmentation and ensembling</a><a class="l2" href="#s-3-5">3.5 Where does the model look? Two probes</a><a class="l1" href="#s-experimental-setup">4 Experimental Setup</a><a class="l1" href="#s-results">5 Results</a><a class="l2" href="#s-5-1">5.1 Benchmark</a><a class="l2" href="#s-5-2">5.2 Ablations</a><a class="l2" href="#s-5-3">5.3 Where does the model look?</a><a class="l2" href="#s-5-4">5.4 Kaggle leaderboard</a><a class="l1" href="#s-discussion">6 Discussion</a><a class="l1" href="#s-limitations">7 Limitations</a><a class="l1" href="#s-conclusion">8 Conclusion</a><a class="l1" href="#s-ai-use-disclosure">AI-Use Disclosure</a><a class="l1" href="#s-code-and-data-availability">Code and Data Availability</a><a class="l1" href="#s-acknowledgments">Acknowledgments</a><a class="l1" href="#s-references">References</a><a class="l1" href="#s-reproducibility-details">A Reproducibility details</a></div></details></nav>
+<main>
+<section class="abstract" id="abstract"><h2>Abstract</h2><p>
+PatchCamelyon (PCam) is a benchmark of 327,680 lymph-node histology patches of 96\(\times\)96 pixels in which a
+patch is labelled tumour only if its central 32\(\times\)32 window contains tumour. This rule tells us where the
+evidence for a label must be, which lets us test whether a classifier actually uses it. We fine-tune
+ImageNet-pretrained ConvNeXt-Tiny and EfficientNet-B2 models with GPU-side augmentation on one laptop GPU and
+on free Kaggle T4 GPUs. On the official PCam test split, ConvNeXt-Tiny reaches an AUC of 0.9734
+\(\pm\) 0.0036 over 3 seeds with eight-view test-time augmentation, and a four-model
+ensemble reaches 0.9770. We then ask where the models look. When the label window is replaced by
+the patch's mean colour, test AUC only falls to 0.9567 (ConvNeXt) and 0.9623
+(EfficientNet); when only the window is shown, it falls to 0.8310 and 0.7952.
+The models therefore predict the centre label mostly from surrounding tissue. Grad-CAM does not reveal this
+consistently: ConvNeXt maps put 0.131 of their mass in the window, close to the 0.111 of a uniform
+map, while EfficientNet maps put 0.187 there, although EfficientNet loses even less AUC than ConvNeXt
+when the window is hidden. Both pass the model-randomisation sanity check. Heat maps that look centre-focused are therefore
+not evidence that the decision depends on the centre, and should be checked against interventions such as
+occlusion. We also show that the Kaggle competition test set is PCam validation plus test, and that on its
+PCam-test part, untouched by any of our selection steps, models selected on slide-disjoint validation beat
+models selected on a random holdout by +0.0073 AUC. Code, configurations, run logs, predictions and both notebooks are released.
+</p></section>
+<p class="kw"><span>computational pathology</span><span>PatchCamelyon</span><span>transfer learning</span><span>Grad-CAM</span><span>occlusion</span><span>explainability</span></p>
+<aside class="findings"><h2>Key findings</h2>
+<ul>
+	<li><strong>Accuracy.</strong> ConvNeXt-Tiny: test AUC 0.9734 \(\pm\) 0.0036 over 3 seeds; four-model ensemble 0.9770.
+	<li><strong>Context, not centre.</strong> Hiding the label window: AUC 0.9727 \(\rightarrow\) 0.9567. Showing only the window: 0.8310.
+	<li><strong>Grad-CAM can mislead.</strong> The architecture with more centre-focused maps (0.187 vs 0.131 of the mass) depends on the centre less.
+	<li><strong>Kaggle.</strong> Competition test = PCam validation + test. Slide-disjoint selection wins by +0.0073 AUC on the part no selection step saw; final private AUC 0.9785.
+</ul>
+<p></aside></p>
+<h2 id="s-introduction"><span class="num">1</span>Introduction</h2>
+Lymph-node status is one of the strongest prognostic factors in breast cancer, and finding small metastases in
+whole-slide images is slow, repetitive work. The Camelyon16 challenge showed that deep networks can match
+pathologists on this task under time constraints (<a class="cite" href="#ref-bejnordi2017camelyon">Ehteshami Bejnordi et al., 2017</a>), and patch classifiers are the
+building block of most such systems (<a class="cite" href="#ref-liu2017gigapixel">Liu et al., 2017</a>). PatchCamelyon (PCam) (<a class="cite" href="#ref-veeling2018rotation">Veeling et al., 2018</a>)
+turns Camelyon16 into a patch benchmark that fits on one GPU, and the Kaggle Histopathologic Cancer Detection
+competition (<a class="cite" href="#ref-kaggle2019hcd">Kaggle, 2019</a>) made it widely known.
+<p>High AUC alone does not make a model usable in a clinic. A pathologist has to be able to check that a tumour
+call rests on the right evidence. Saliency methods such as Grad-CAM (<a class="cite" href="#ref-selvaraju2017gradcam">Selvaraju et al., 2016</a>) are the usual
+answer, but their maps are typically judged by eye, and saliency maps can look plausible even when they do not
+depend on the trained weights (<a class="cite" href="#ref-adebayo2018sanity">Adebayo et al., 2018</a>). PCam has a property that makes this question
+<em>testable</em>: by construction the label depends only on the central 32\(\times\)32 pixels. We use it to compare
+what Grad-CAM says with what the model actually needs.</p>
+<p><strong class="runin">Contributions.</strong> 
+<ul>
+	<li>A compact, reproducible transfer-learning recipe for PCam that runs on a consumer laptop GPU
+	(RTX 4060, 8&#8239;GB) and on free Kaggle T4 GPUs, reported over three seeds with bootstrap intervals on the
+	official test split, with ablations of input upscaling, HED stain jitter and dihedral test-time
+	augmentation (TTA).
+	<li>An occlusion test built on the PCam label rule, showing that both architectures predict the centre
+	label largely from tissue outside the label window.
+	<li>A comparison of Grad-CAM with that test: the share of Grad-CAM mass in the label window differs by a
+	factor of about 1.4 between two architectures, and the one with the more centre-focused maps depends on
+	the window less, so a centre-focused heat map is not evidence of centre-based reasoning. Both pass the model-randomisation check.
+	<li>A note on the Kaggle competition: by exact image hashes its test set is PCam validation plus PCam
+	test, and its public and private scores match those two parts. A random holdout that shares slides with
+	training selects over-fitted checkpoints; on the competition images that come from PCam test, which no
+	selection step saw, models selected on PCam's slide-disjoint validation split score
+	+0.0073 AUC higher.
+	<li>Open code, configurations, per-run logs (seed, commit, hardware), test predictions and two notebooks,
+	one for a local GPU and one for Kaggle T4\(\times\)2, from which every number in this paper is generated.
+</ul></p>
+<h2 id="s-related-work"><span class="num">2</span>Related Work</h2>
+<strong class="runin">Metastasis detection and PCam.</strong>  Camelyon16 (<a class="cite" href="#ref-bejnordi2017camelyon">Ehteshami Bejnordi et al., 2017</a>) released 400 annotated
+whole-slide images of sentinel lymph nodes. <a class="cite" href="#ref-liu2017gigapixel">Liu et al. (2017)</a> showed that patch-level Inception models
+with heavy augmentation localise tumours at the slide level. <a class="cite" href="#ref-veeling2018rotation">Veeling et al. (2018)</a> introduced PCam and
+rotation-equivariant (P4M) DenseNets; the PCam repository lists their result as 89.8% accuracy and 0.963 AUC.
+Residual (<a class="cite" href="#ref-he2016resnet">He et al., 2015</a>) and densely connected (<a class="cite" href="#ref-huang2017densenet">Huang et al., 2016</a>) networks were common backbones in
+the competition. Pathology foundation models pretrained on large slide collections are now evaluated on PCam
+as one task among many (<a class="cite" href="#ref-chen2024uni">Chen et al., 2023</a>); we do not compare against them because their pretraining data and
+protocols differ from the ImageNet transfer setting we study.
+<p><strong class="runin">The Kaggle competition.</strong>  The competition data page states that it keeps the PCam data and splits
+but removes the duplicate images that PCam's probabilistic sampling produced; submissions are scored by the
+area under the ROC curve (<a class="cite" href="#ref-kaggle2019hcd">Kaggle, 2019</a>). Because the PCam test labels are public, the public
+leaderboard contains perfect scores that are not informative. Solution write-ups report that upscaling the
+input, many TTA views and cross-validation grouped by slide mattered, and that trusting the public leaderboard
+is risky; one participant lost about 0.006 private AUC by a post-processing rule that set patches with a white
+centre to negative, because a white centre can lie inside tumour (<a class="cite" href="#ref-chen2019writeup">Chen, 2019</a>).</p>
+<p><strong class="runin">Augmentation for histology.</strong>  <a class="cite" href="#ref-tellez2019quantifying">Tellez et al. (2019)</a> compared colour augmentation and stain
+normalisation and found HED-space jitter, based on the colour deconvolution of
+<a class="cite" href="#ref-ruifrok2001quantification">Ruifrok and Johnston (2001)</a>, among the most effective ways to generalise across stain variation. Tissue
+has no preferred orientation, which motivates the dihedral group D4 for augmentation and TTA and the
+equivariant layers of <a class="cite" href="#ref-veeling2018rotation">Veeling et al. (2018)</a>.</p>
+<p><strong class="runin">Explanations and their checks.</strong>  CAM (<a class="cite" href="#ref-zhou2016cam">Zhou et al., 2015</a>) and Grad-CAM (<a class="cite" href="#ref-selvaraju2017gradcam">Selvaraju et al., 2016</a>)
+produce class-specific heat maps from the last convolutional feature map. <a class="cite" href="#ref-adebayo2018sanity">Adebayo et al. (2018)</a> proposed
+sanity checks; under the model-randomisation test, an explanation that barely changes when the weights are
+replaced by random ones cannot be explaining what the model learned. Passing that test is necessary but, as
+our results show, not sufficient for an explanation to reflect what the decision depends on.</p>
+<h2 id="s-method"><span class="num">3</span>Method</h2>
+<h3 id="s-3-1"><span class="num">3.1</span>Task</h3>
+Each PCam sample is an RGB patch \(x \in \{0,\dots,255\}^{96\times 96\times 3}\) cut from a Camelyon16 slide at
+10\(\times\) magnification, with label \(y=1\) if at least one pixel in the central \(32\times32\) window \(C\) is
+annotated as tumour (<a class="cite" href="#ref-veeling2018rotation">Veeling et al., 2018</a>). We train a network \(f\) that outputs one logit \(z=f(x)\) and
+minimise binary cross-entropy.
+<h3 id="s-3-2"><span class="num">3.2</span>Model and training</h3>
+We fine-tune ImageNet-pretrained backbones (<a class="cite" href="#ref-deng2009imagenet">Deng et al., 2009</a>) from timm (<a class="cite" href="#ref-wightman2019timm">Wightman, 2019</a>):
+ConvNeXt-Tiny (<a class="cite" href="#ref-liu2022convnext">Liu et al., 2022</a>) (ImageNet-22k pretraining, fine-tuned on 1k) as the main model and
+EfficientNet-B2 (<a class="cite" href="#ref-tan2019efficientnet">Tan and Le, 2019</a>) as a second, architecturally different model. The classifier head
+is replaced by a single output. The 96&#8239;px patch is bilinearly upscaled to 192&#8239;px, so the label window covers
+\(64\times64\) input pixels and maps to the central \(2\times2\) cells of the \(6\times6\) stride-32 feature map.
+We use AdamW (<a class="cite" href="#ref-loshchilov2019adamw">Loshchilov and Hutter, 2017</a>) with weight decay 0.05 (none on norms and biases), a linear warm-up
+over 0.3 epochs followed by cosine decay (<a class="cite" href="#ref-loshchilov2017sgdr">Loshchilov and Hutter, 2016</a>), batch size 128, gradient clipping at 1.0,
+dropout 0.2 before the head, stochastic depth 0.1, mixed precision (bfloat16 on the RTX 4060, float16 with
+loss scaling on the T4) and an exponential moving average (EMA) of the weights with decay 0.999
+(<a class="cite" href="#ref-tarvainen2017mean">Tarvainen and Valpola, 2017</a>; <a class="cite" href="#ref-izmailov2018swa">Izmailov et al., 2018</a>). Learning rates are \(3\times10^{-4}\) for ConvNeXt-T and \(10^{-3}\)
+for EfficientNet-B2. After each epoch the EMA weights are scored on the PCam validation split and the epoch
+with the best validation AUC is kept; the test split is used once, at the end. A 6-epoch pilot run reached its
+best validation AUC at epoch 2 and then over-fitted (training loss kept falling while
+validation AUC dropped from 0.9722 to 0.9598), so every reported model trains for 3
+epochs. This choice used validation data only.
+<h3 id="s-3-3"><span class="num">3.3</span>GPU augmentation</h3>
+Because a 96&#8239;px patch is tiny, a CPU augmentation pipeline becomes the bottleneck on a laptop. We store each
+split as an uncompressed <code>uint8</code> array, read random batches through a memory map and apply all
+augmentation to the batch on the GPU: (i) a random element of D4 (horizontal flip, vertical flip, transpose);
+(ii) HED stain jitter (<a class="cite" href="#ref-tellez2019quantifying">Tellez et al., 2019</a>): with optical density \(\mathrm{OD}=-\log x\) and the
+Ruifrok&#8211;Johnston stain matrix \(M\) (rows normalised) (<a class="cite" href="#ref-ruifrok2001quantification">Ruifrok and Johnston, 2001</a>), stain concentrations
+\(s=\mathrm{OD}\,M^{-1}\) are perturbed as \(s'_k=\alpha_k s_k+\beta_k\) with \(\alpha_k\sim U(0.95,1.05)\),
+\(\beta_k\sim U(-0.05,0.05)\) and mapped back with \(x'=\exp(-s' M)\); (iii) brightness, contrast and saturation
+jitter of \(\pm10\%\); (iv) one affine warp with reflection padding that combines a free rotation, a scale in
+\([0.9,1.1]\), a shift of at most 4&#8239;px (kept small so the label window stays in place) and the upscale to the
+network size.
+<h3 id="s-3-4"><span class="num">3.4</span>Test-time augmentation and ensembling</h3>
+For D4 TTA we average the predicted probabilities over the eight dihedral transforms of the input. Ensembles
+average the D4-TTA probabilities of their members with equal weights.
+<h3 id="s-3-5"><span class="num">3.5</span>Where does the model look? Two probes</h3>
+<strong class="runin">Occlusion.</strong>  We score the full test split three times: unchanged; with the label window \(C\)
+replaced by the patch's mean colour (<em>window hidden</em>); and with everything outside \(C\) replaced by the mean
+colour (<em>window only</em>). If AUC stays high with the window hidden, the model can infer the label from
+surrounding tissue. Both masks shift the input distribution, the second more than the first because it
+replaces eight ninths of the patch, so each AUC is a lower bound on what the visible region carries.
+<p><strong class="runin">Grad-CAM and the centre-mass ratio.</strong>  With \(A\in\mathbb{R}^{K\times h\times w}\) the last feature
+map and \(z\) the tumour logit, Grad-CAM (<a class="cite" href="#ref-selvaraju2017gradcam">Selvaraju et al., 2016</a>) computes
+<div class="eq">\[\begin{gathered}
+	w_k=\frac{1}{hw}\sum_{i,j}\frac{\partial z}{\partial A_{k,ij}},\\
+	L=\mathrm{ReLU}\Big(\sum_k w_k A_k\Big),
+	\end{gathered}\]<span class="eqn">(1)</span></div>
+which we upsample to \(96\times96\) and normalise to a maximum of one. The <em>centre-mass ratio</em>
+<div class="eq">\[\rho_C(L)=\frac{\sum_{(i,j)\in C} L_{ij}}{\sum_{i,j} L_{ij}}\]<span class="eqn">(2)</span></div>
+is the share of the map inside the label window; a spatially uniform map gives \(\rho_C=1/9\approx0.111\). For
+the model-randomisation check (<a class="cite" href="#ref-adebayo2018sanity">Adebayo et al., 2018</a>) we compute Grad-CAM for the same patches with the same
+architecture and random weights and report the Spearman rank correlation between the two maps. We analyse
+2000 class-balanced test patches per model.</p>
+<h2 id="s-experimental-setup"><span class="num">4</span>Experimental Setup</h2>
+<strong class="runin">Data.</strong>  We use the official PCam splits: 262,144 training, 32,768 validation and 32,768 test patches,
+each balanced 50/50 and with no slide shared between splits (<a class="cite" href="#ref-veeling2018rotation">Veeling et al., 2018</a>). The HDF5 files are
+taken from a Kaggle mirror of the official release and converted to arrays once. For the Kaggle competition we
+train on its 220,025 labelled patches with a stratified random 10% holdout and submit
+predictions for its 57,458 test patches as late submissions. No PCam test label is used to train or
+select any model. The competition test set consists of PCam validation and test images
+(<a class="xref" href="#tab:kaggle">table 3</a> and the text after it), so the PCam and competition scores are not independent evidence.
+<p><strong class="runin">Metrics.</strong>  AUC is the primary metric (it is also the competition metric). We also report accuracy
+at threshold 0.5 and negative log-likelihood (NLL). Each test result has a 95% percentile bootstrap interval
+over test patches (1,000 resamples; 500 for occlusion). Differences between two models are tested with a
+paired bootstrap on the same resamples. Patches from one slide are correlated, so these intervals capture patch
+sampling noise only and are narrower than slide-level intervals would be. They also do not include training
+noise, which we measure separately with three seeds.</p>
+<p><strong class="runin">Hardware.</strong>  Local runs used one NVIDIA GeForce RTX 4060 Laptop GPU (8&#8239;GB) under Windows 11, PyTorch
+2.14 (<a class="cite" href="#ref-paszke2019pytorch">Paszke et al., 2019</a>) and timm 1.0.31. One ConvNeXt-Tiny run took 0.6&#8239;h including the
+eight-view evaluation of validation and test. The Kaggle notebook trains two models at the same time, one per
+T4 GPU; it was launched before the pilot finished and uses the 6-epoch schedule.</p>
+<h2 id="s-results"><span class="num">5</span>Results</h2>
+<h3 id="s-5-1"><span class="num">5.1</span>Benchmark</h3>
+<figure class="tab" id="tab:main"><figcaption><span class="fl">Table 1.</span> PCam test results. AUC with and without eight-view D4 test-time augmentation; accuracy and NLL
+	with TTA. The ConvNeXt-T row is the mean over three seeds (\(\pm\) s.d. of AUC). For reference, the PCam
+	repository lists 0.963 AUC and 89.8% accuracy for the P4M-DenseNet of <a class="cite" href="#ref-veeling2018rotation">Veeling et al. (2018)</a>.</figcaption><div class="tablewrap"><table><thead><tr><th>Model</th><th>AUC (no TTA)</th><th>AUC (D4 TTA)</th><th>Acc. (%)</th><th>NLL</th></tr></thead><tbody><tr><td>ConvNeXt-T 192 px (3 seeds, mean)</td><td>0.9710</td><td>0.9734 \(\pm\) 0.0036</td><td>89.28</td><td>0.302</td></tr><tr><td>EfficientNet-B2 192 px</td><td>0.9665</td><td>0.9683</td><td>85.86</td><td>0.394</td></tr><tr><td>Ensemble: 3 x ConvNeXt-T</td><td>&#8211;</td><td>0.9769</td><td>89.41</td><td>0.279</td></tr><tr><td>Ensemble: 3 x ConvNeXt-T + EffNet-B2</td><td>&#8211;</td><td>0.9770</td><td>88.75</td><td>0.292</td></tr></tbody></table></div></figure>
+<p><a class="xref" href="#tab:main">Table 1</a> summarises the benchmark. ConvNeXt-Tiny reaches a test AUC of 0.9734 \(\pm\)
+0.0036 with TTA (0.9710 without); the three seeds range from 0.9702 to
+0.9772. Averaging the three seeds gives 0.9769 [0.9754, 0.9782],
+and adding EfficientNet-B2 gives 0.9770 [0.9756, 0.9783]. All
+configurations exceed the 0.963 AUC listed for P4M-DenseNet, but accuracy at the default threshold of 0.5 is
+not higher (89.28% for ConvNeXt-T): sensitivity is 80.06% against a specificity of
+98.49%, so at 0.5 the model misses many test positives while still ranking them well; a threshold
+chosen on validation would be needed for a fair accuracy comparison. <a class="xref" href="#fig:curves">Figure 1</a> shows that validation AUC peaks
+in the first or second epoch, and <a class="xref" href="#fig:roc">figure 2</a> the ROC curves.</p>
+<figure class="fig" id="fig:curves"><a href="../figures/training_curves.png"><img src="../figures/training_curves.png" loading="lazy" alt="Training loss and validation AUC (EMA weights, no TTA) per epoch. The 6-epoch pilot over-fits after
+	epoch 2, which motivated the 3-epoch schedule."></a><figcaption><span class="fl">Figure 1.</span> Training loss and validation AUC (EMA weights, no TTA) per epoch. The 6-epoch pilot over-fits after
+	epoch 2, which motivated the 3-epoch schedule.</figcaption></figure>
+<figure class="fig" id="fig:roc"><a href="../figures/roc_test.png"><img src="../figures/roc_test.png" loading="lazy" alt="Test ROC curves with D4 TTA (seed 0 for single models). Left: full curves; right: zoom into the
+	dashed box (false-positive rate below 0.2)."></a><figcaption><span class="fl">Figure 2.</span> Test ROC curves with D4 TTA (seed 0 for single models). Left: full curves; right: zoom into the
+	dashed box (false-positive rate below 0.2).</figcaption></figure>
+<h3 id="s-5-2"><span class="num">5.2</span>Ablations</h3>
+<figure class="tab" id="tab:ablation"><figcaption><span class="fl">Table 2.</span> Ablations on the PCam test split (seed 0). \(\Delta\)AUC is the variant minus the reference, both with
+	D4 TTA, with a 95% paired bootstrap interval over test patches. The three seeds of the reference span
+	0.0070 AUC, so single-seed differences of this size are not conclusive.</figcaption><div class="tablewrap"><table><thead><tr><th>Variant</th><th>AUC (no TTA)</th><th>AUC (D4 TTA)</th><th>\(\Delta\)AUC vs. reference [95% CI]</th></tr></thead><tbody><tr><td>reference (ConvNeXt-T, 192 px, HED, seed 0)</td><td>0.9704</td><td>0.9727</td><td>&#8211;</td></tr><tr><td>no upscaling (96 px input)</td><td>0.9632</td><td>0.9673</td><td>-0.0054 [-0.0065, -0.0044]</td></tr><tr><td>no HED stain jitter</td><td>0.9735</td><td>0.9760</td><td>+0.0032 [+0.0025, +0.0039]</td></tr></tbody></table></div></figure>
+<a class="xref" href="#tab:ablation">Table 2</a> reports the ablations. D4 TTA improves the reference model by +0.0023
+[+0.0020, +0.0027], and it improves every model we trained (<a class="xref" href="#tab:main">table 1</a>); since it reuses the
+same weights, this comparison is not affected by training noise. Without upscaling, the test AUC changes by
+-0.0054 [-0.0065, -0.0044], and validation AUC is also lower (<a class="xref" href="#fig:curves">figure 1</a>).
+Removing HED stain jitter changes the test AUC by +0.0032 [+0.0025, +0.0039], although
+on the validation split the model without jitter is worse. Both differences are smaller than the spread
+between seeds of the same configuration (0.0070), so we do not claim that either choice matters at
+this scale; this agrees with participants who saw no gain from stain normalisation in the competition
+(<a class="cite" href="#ref-chen2019writeup">Chen, 2019</a>).
+<h3 id="s-5-3"><span class="num">5.3</span>Where does the model look?</h3>
+<figure class="fig" id="fig:occ"><a href="../figures/occlusion.png"><img src="../figures/occlusion.png" loading="lazy" alt="Occlusion on the PCam test split (seed 0, D4 TTA, 95% bootstrap intervals). Hiding the
+	label-defining window costs little; showing only the window costs a lot"></a><figcaption><span class="fl">Figure 3.</span> Occlusion on the PCam test split (seed 0, D4 TTA, 95% bootstrap intervals). Hiding the
+	label-defining window costs little; showing only the window costs a lot.</figcaption></figure>
+<p><strong class="runin">Occlusion.</strong>  Hiding the label window lowers the test AUC of ConvNeXt-T from 0.9727 to
+0.9567 [0.9547, 0.9585] and that of EfficientNet-B2 from
+0.9683 to 0.9623 [0.9605, 0.9642]. Showing only the
+window lowers them to 0.8310 and 0.7952 (<a class="xref" href="#fig:occ">figure 3</a>). A patch's label can
+thus be predicted almost as well without the 32\(\times\)32 pixels that define it. This is plausible: tumour
+regions are contiguous, so tumour in the surrounding tissue strongly predicts tumour in the centre. It also
+means that these models are not, strictly, answering the question the label asks.</p>
+<figure class="fig" id="fig:cam"><a href="../figures/gradcam_examples.png"><img src="../figures/gradcam_examples.png" loading="lazy" alt="Grad-CAM of ConvNeXt-T (seed 0) on PCam test patches: the most confident true positives (TP) and true
+	negatives (TN) and the most confident errors (FP, FN). Mi"></a><figcaption><span class="fl">Figure 4.</span> Grad-CAM of ConvNeXt-T (seed 0) on PCam test patches: the most confident true positives (TP) and true
+	negatives (TN) and the most confident errors (FP, FN). Middle row: trained network. Bottom row: the same
+	architecture with random weights. The blue square is the 32\(\times\)32 label window.</figcaption></figure>
+<p><strong class="runin">Grad-CAM.</strong>  For ConvNeXt-T, the mean centre-mass ratio on true positives is 0.131, close to
+the 0.111 of a uniform map, and only 48.57% of true positives exceed the uniform value. The maps
+spread over tumour nuclei across the whole patch (<a class="xref" href="#fig:cam">figure 4</a>), which matches the occlusion result. For
+EfficientNet-B2, the ratio on true positives is 0.187 and 89.17% exceed the uniform
+value, so by this measure its explanations look centre-focused, yet occlusion shows that it depends on the
+window even less than ConvNeXt-T (hiding the window costs it 0.006 AUC against 0.016). Both pass the model-randomisation check: the Spearman correlation between
+trained and random-weight maps is -0.001 for ConvNeXt-T and -0.016 for EfficientNet-B2, and
+random-weight maps put 0.109 and 0.083 of their mass in the window. The most confident
+false positives in <a class="xref" href="#fig:cam">figure 4</a> are dense lymphocyte clusters, a known source of confusion with tumour.</p>
+<figure class="fig" id="fig:ratio"><a href="../figures/centre_ratio_hist.png"><img src="../figures/centre_ratio_hist.png" loading="lazy" alt="Distribution of the Grad-CAM centre-mass ratio \(\rho_C\) of ConvNeXt-T on tumour and normal test
+	patches. The dashed line is a uniform map."></a><figcaption><span class="fl">Figure 5.</span> Distribution of the Grad-CAM centre-mass ratio \(\rho_C\) of ConvNeXt-T on tumour and normal test
+	patches. The dashed line is a uniform map.</figcaption></figure>
+<h3 id="s-5-4"><span class="num">5.4</span>Kaggle leaderboard</h3>
+<figure class="tab" id="tab:kaggle"><figcaption><span class="fl">Table 3.</span> Late submissions to the Kaggle competition (AUC). Kaggle models were trained on the competition
+	data and selected on a random holdout; PCam models were trained on PCam train and selected on PCam
+	validation. The six-model ensemble was fixed as the final submission before it was scored.</figcaption><div class="tablewrap"><table><thead><tr><th>Submission</th><th>Private</th><th>Public</th></tr></thead><tbody><tr><td>Kaggle-trained ConvNeXt-T 192 px</td><td>0.9690</td><td>0.9706</td></tr><tr><td>Kaggle-trained EfficientNet-B2 192 px</td><td>0.9655</td><td>0.9690</td></tr><tr><td>Kaggle-trained ensemble (2 models)</td><td>0.9715</td><td>0.9727</td></tr><tr><td>PCam-trained ensemble (3 \(\times\) ConvNeXt-T + EfficientNet-B2)</td><td>0.9788</td><td>0.9773</td></tr><tr><td>All six models (final)</td><td>0.9785</td><td>0.9769</td></tr></tbody></table></div></figure>
+<a class="xref" href="#tab:kaggle">Table 3</a> lists our late submissions. On the competition data, the random holdout kept improving until
+the last of six epochs (holdout AUC above 0.997), unlike PCam's slide-disjoint validation, which peaked after
+one or two epochs. A holdout that shares slides with training rewards memorising slide appearance.
+<p><strong class="runin">Where the competition test set comes from.</strong>  Matching exact byte hashes, 28,108 of the
+57,458 competition test images are PCam validation images, 29,350 are PCam test images and
+0 are PCam training images. Scoring our submissions locally on these two parts with the public PCam
+labels reproduces the leaderboard: the PCam-validation part gives the public score and the PCam-test part the
+private score, to within 0.0001 AUC for every submission in <a class="xref" href="#tab:kaggle">table 3</a>. Two consequences follow. First,
+the PCam-trained models chose their epoch on PCam validation, which is the public part, so their public scores
+are not clean. Second, the private part is untouched by every selection step we made, so it supports a fair
+comparison: there, PCam-selected ConvNeXt-T beats the Kaggle-selected one by +0.0071 AUC (95%
+paired bootstrap CI +0.0061 to +0.0080), EfficientNet-B2 by
++0.0058 (+0.0049 to +0.0068) and the PCam-trained four-model ensemble
+beats the Kaggle-trained pair by +0.0073 (+0.0064 to +0.0082). The comparison
+still mixes selection split with schedule (six against three epochs) and with the duplicate removal in the
+competition training set. Adding the two Kaggle-trained models did not help: the pre-committed final six-model
+ensemble scores 0.9785 private AUC, against 0.9788 for the PCam-trained
+four alone. Both lie between the 0.974 final private score and the 0.9805 private score before post-processing
+that <a class="cite" href="#ref-chen2019writeup">Chen (2019)</a> reports for one competition solution.</p>
+<h2 id="s-discussion"><span class="num">6</span>Discussion</h2>
+The PCam label rule lets us ask a sharper question than whether a heat map looks reasonable. The answer is
+that both architectures read the label mostly from context, and that Grad-CAM reports this for one of them but
+not for the other. Passing the model-randomisation test did not distinguish the two cases; occlusion did. For a
+review tool, this argues for pairing saliency maps with a cheap intervention check whenever the region of
+interest is known, rather than trusting the map's appearance.
+<p>Reliance on context is not necessarily harmful in a slide-level pipeline, where neighbouring patches overlap
+and tumour is contiguous. It does matter when patch predictions are used to delineate tumour boundaries or to
+detect isolated tumour cells, where the centre is exactly what counts. The competition history illustrates the
+risk of reasoning about the centre without checking: a rule that set white-centred patches to negative looked
+safe on the public leaderboard but cost about 0.006 private AUC (<a class="cite" href="#ref-chen2019writeup">Chen, 2019</a>). The occlusion probe
+would have shown on held-out data that the centre's appearance alone is a weak signal.</p>
+<p>Two practical observations concern model selection. First, on PCam the best validation AUC came early and later
+epochs over-fitted, so short schedules with EMA weights were both faster and better. Second, the seed-to-seed
+spread (0.0070 AUC) is larger than the ablation effects we measured, so single-seed ablations on PCam
+should be read with care, and ensembling seeds is a reliable way to gain accuracy.</p>
+<h2 id="s-limitations"><span class="num">7</span>Limitations</h2>
+<ul>
+	<li>All results are patch-level. We do not aggregate to slides or patients, and the bootstrap intervals
+	ignore within-slide correlation.
+	<li>PCam comes from two Dutch centres in Camelyon16; we do not test other scanners, stains or organs.
+	<li>The ablations use a single seed; their intervals reflect test sampling, not training variance.
+	<li>Occlusion with a mean-colour fill shifts the input distribution; other fills (blur, inpainting) may
+	give different numbers, and we did not retrain with masked inputs.
+	<li>Grad-CAM is coarse (\(6\times6\) feature map) and is one saliency method among many.
+	<li>The Kaggle models used the 6-epoch schedule and a random holdout, so the Kaggle comparison mixes two
+	differences (schedule and selection split). Late submissions are not ranked, and because the competition
+	test labels are public through PCam, leaderboard scores are only meaningful for models that never saw them.
+	<li>This is a research benchmark, not a medical device, and has not been evaluated by pathologists.
+</ul>
+<h2 id="s-conclusion"><span class="num">8</span>Conclusion</h2>
+Fine-tuned ImageNet backbones with GPU-side augmentation reach a PCam test AUC of 0.9734 on a single
+laptop GPU, and a small ensemble reaches 0.9770. Because the PCam label is defined by the patch
+centre, we could test where these models look: they predict the label almost as well with the centre hidden,
+and Grad-CAM shows this for one architecture but hides it for another. We recommend checking saliency maps
+against interventions whenever the evidence region is known, and we release the code and notebooks to make that
+check routine.
+<h2 id="s-ai-use-disclosure"><span class="num"></span>AI-Use Disclosure</h2>
+Claude (Opus 5.5, Anthropic), accessed through Claude Code, was used to write and debug code, run experiments
+under the author's supervision, generate figures, and draft and edit parts of the manuscript. The author
+designed the study, directed all work, verified the code, results and every reference, and takes full
+responsibility for the content of this paper.
+<h2 id="s-code-and-data-availability"><span class="num"></span>Code and Data Availability</h2>
+Code, configurations, run logs, predictions and both notebooks:
+<a href="https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides">https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides</a>. PCam is available under CC0 from
+<a href="https://github.com/basveeling/pcam">https://github.com/basveeling/pcam</a>; the competition data from <a class="cite" href="#ref-kaggle2019hcd">Kaggle (2019)</a>.
+<h2 id="s-acknowledgments"><span class="num"></span>Acknowledgments</h2>
+We thank the creators of PCam and Camelyon16 for releasing the data, and Kaggle for free GPU time.
+<h2 id="s-references"><span class="num"></span>References</h2><ol class="refs"><li id="ref-bejnordi2017camelyon"><span class='ra'>Babak Ehteshami Bejnordi, Mitko Veta, Paul Johannes van Diest, Bram van Ginneken, Nico et al. Karssemeijer</span> (2017). <span class='rt'>Diagnostic Assessment of Deep Learning Algorithms for Detection of Lymph Node Metastases in Women With Breast Cancer</span>. <em>JAMA 318(22):2199-2210</em>. <a href="https://doi.org/10.1001/jama.2017.14585">doi.org/10.1001/jama.2017.14585</a></li><li id="ref-liu2017gigapixel"><span class='ra'>Yun Liu, Krishna Gadepalli, Mohammad Norouzi, George E. et al. Dahl</span> (2017). <span class='rt'>Detecting Cancer Metastases on Gigapixel Pathology Images</span>. <em>arXiv preprint arXiv:1703.02442</em>. <a href="https://arxiv.org/abs/1703.02442">arxiv.org/abs/1703.02442</a></li><li id="ref-veeling2018rotation"><span class='ra'>Bastiaan S. Veeling, Jasper Linmans, Jim Winkens, Taco Cohen, Max Welling</span> (2018). <span class='rt'>Rotation Equivariant CNNs for Digital Pathology</span>. <em>arXiv preprint arXiv:1806.03962</em>. <a href="https://arxiv.org/abs/1806.03962">arxiv.org/abs/1806.03962</a></li><li id="ref-kaggle2019hcd"><span class='ra'>Kaggle</span> (2019). <span class='rt'>Histopathologic Cancer Detection</span>. Playground competition, closed 2019-03-30; accessed 2026-11-29. <a href="https://www.kaggle.com/competitions/histopathologic-cancer-detection">www.kaggle.com/competitions/histopathologic-cancer-detection</a></li><li id="ref-selvaraju2017gradcam"><span class='ra'>Ramprasaath R. Selvaraju, Michael Cogswell, Abhishek Das, Ramakrishna Vedantam, Devi Parikh, Dhruv Batra</span> (2016). <span class='rt'>Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization</span>. <em>arXiv preprint arXiv:1610.02391</em>. <a href="https://arxiv.org/abs/1610.02391">arxiv.org/abs/1610.02391</a></li><li id="ref-adebayo2018sanity"><span class='ra'>Julius Adebayo, Justin Gilmer, Michael Muelly, Ian Goodfellow, Moritz Hardt, Been Kim</span> (2018). <span class='rt'>Sanity Checks for Saliency Maps</span>. <em>arXiv preprint arXiv:1810.03292</em>. <a href="https://arxiv.org/abs/1810.03292">arxiv.org/abs/1810.03292</a></li><li id="ref-he2016resnet"><span class='ra'>Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun</span> (2015). <span class='rt'>Deep Residual Learning for Image Recognition</span>. <em>arXiv preprint arXiv:1512.03385</em>. <a href="https://arxiv.org/abs/1512.03385">arxiv.org/abs/1512.03385</a></li><li id="ref-huang2017densenet"><span class='ra'>Gao Huang, Zhuang Liu, Laurens van der Maaten, Kilian Q. Weinberger</span> (2016). <span class='rt'>Densely Connected Convolutional Networks</span>. <em>arXiv preprint arXiv:1608.06993</em>. <a href="https://arxiv.org/abs/1608.06993">arxiv.org/abs/1608.06993</a></li><li id="ref-chen2024uni"><span class='ra'>Richard J. Chen, Tong Ding, Ming Y. Lu, Drew F. K. et al. Williamson</span> (2023). <span class='rt'>A General-Purpose Self-Supervised Model for Computational Pathology</span>. <em>arXiv preprint arXiv:2308.15474</em>. <a href="https://arxiv.org/abs/2308.15474">arxiv.org/abs/2308.15474</a></li><li id="ref-chen2019writeup"><span class='ra'>Hanke Chen</span> (2019). <span class='rt'>How I drop from 0.9805 Private LB to 0.974 (113rd Solution)</span>. Kaggle solution write-up; accessed 2026-11-29. <a href="https://www.kaggle.com/competitions/histopathologic-cancer-detection/writeups/the-great-probability-how-i-drop-from-0-9805-priva">www.kaggle.com/competitions/histopathologic-cancer-detection/writeups/the-great-probability-how-i-drop-from-0-9805-priva</a></li><li id="ref-zhou2016cam"><span class='ra'>Bolei Zhou, Aditya Khosla, Agata Lapedriza, Aude Oliva, Antonio Torralba</span> (2015). <span class='rt'>Learning Deep Features for Discriminative Localization</span>. <em>arXiv preprint arXiv:1512.04150</em>. <a href="https://arxiv.org/abs/1512.04150">arxiv.org/abs/1512.04150</a></li><li id="ref-deng2009imagenet"><span class='ra'>Jia Deng, Wei Dong, Richard Socher, Li-Jia Li, Kai Li, Li Fei-Fei</span> (2009). <span class='rt'>ImageNet: A large-scale hierarchical image database</span>. <em>2009 IEEE Conference on Computer Vision and Pattern Recognition</em>. <a href="https://doi.org/10.1109/CVPR.2009.5206848">doi.org/10.1109/CVPR.2009.5206848</a></li><li id="ref-wightman2019timm"><span class='ra'>Ross Wightman</span> (2019). <span class='rt'>PyTorch Image Models</span>. <a href="https://doi.org/10.5281/zenodo.4414861">doi.org/10.5281/zenodo.4414861</a></li><li id="ref-liu2022convnext"><span class='ra'>Zhuang Liu, Hanzi Mao, Chao-Yuan Wu, Christoph Feichtenhofer, Trevor Darrell, Saining Xie</span> (2022). <span class='rt'>A ConvNet for the 2020s</span>. <em>arXiv preprint arXiv:2201.03545</em>. <a href="https://arxiv.org/abs/2201.03545">arxiv.org/abs/2201.03545</a></li><li id="ref-tan2019efficientnet"><span class='ra'>Mingxing Tan, Quoc V. Le</span> (2019). <span class='rt'>EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks</span>. <em>arXiv preprint arXiv:1905.11946</em>. <a href="https://arxiv.org/abs/1905.11946">arxiv.org/abs/1905.11946</a></li><li id="ref-loshchilov2019adamw"><span class='ra'>Ilya Loshchilov, Frank Hutter</span> (2017). <span class='rt'>Decoupled Weight Decay Regularization</span>. <em>arXiv preprint arXiv:1711.05101</em>. <a href="https://arxiv.org/abs/1711.05101">arxiv.org/abs/1711.05101</a></li><li id="ref-loshchilov2017sgdr"><span class='ra'>Ilya Loshchilov, Frank Hutter</span> (2016). <span class='rt'>SGDR: Stochastic Gradient Descent with Warm Restarts</span>. <em>arXiv preprint arXiv:1608.03983</em>. <a href="https://arxiv.org/abs/1608.03983">arxiv.org/abs/1608.03983</a></li><li id="ref-tarvainen2017mean"><span class='ra'>Antti Tarvainen, Harri Valpola</span> (2017). <span class='rt'>Mean teachers are better role models: Weight-averaged consistency targets improve semi-supervised deep learning results</span>. <em>arXiv preprint arXiv:1703.01780</em>. <a href="https://arxiv.org/abs/1703.01780">arxiv.org/abs/1703.01780</a></li><li id="ref-izmailov2018swa"><span class='ra'>Pavel Izmailov, Dmitrii Podoprikhin, Timur Garipov, Dmitry Vetrov, Andrew Gordon Wilson</span> (2018). <span class='rt'>Averaging Weights Leads to Wider Optima and Better Generalization</span>. <em>arXiv preprint arXiv:1803.05407</em>. <a href="https://arxiv.org/abs/1803.05407">arxiv.org/abs/1803.05407</a></li><li id="ref-tellez2019quantifying"><span class='ra'>David Tellez, Geert Litjens, P&amp;#x27;eter B&amp;#x27;andi, Wouter Bulten, John-Melle Bokhorst, Francesco Ciompi, Jeroen van der Laak</span> (2019). <span class='rt'>Quantifying the effects of data augmentation and stain color normalization in convolutional neural networks for computational pathology</span>. <em>arXiv preprint arXiv:1902.06543</em>. <a href="https://arxiv.org/abs/1902.06543">arxiv.org/abs/1902.06543</a></li><li id="ref-ruifrok2001quantification"><span class='ra'>Arnout C. Ruifrok, Dennis A. Johnston</span> (2001). <span class='rt'>Quantification of histochemical staining by color deconvolution</span>. <em>Analytical and Quantitative Cytology and Histology 23(4):291-299</em>. PMID: 11531144.</li><li id="ref-paszke2019pytorch"><span class='ra'>Adam Paszke, Sam Gross, Francisco Massa, Adam Lerer, James Bradbury, Gregory et al. Chanan</span> (2019). <span class='rt'>PyTorch: An Imperative Style, High-Performance Deep Learning Library</span>. <em>arXiv preprint arXiv:1912.01703</em>. <a href="https://arxiv.org/abs/1912.01703">arxiv.org/abs/1912.01703</a></li></ol>
+<h2 id="s-reproducibility-details"><span class="num">A</span>Reproducibility details</h2>
+<span id="app:config"></span>
+All runs share <code>configs/base.yaml</code>; each experiment file changes only the backbone, the input size, the
+HED strength or the learning rate. The 6-epoch pilot is <code>configs/pilot_convnext_tiny_192_e6.yaml</code>.
+Every run writes <code>meta.json</code> (configuration, seed, git commit, hardware), <code>history.csv</code>,
+<code>metrics.json</code> and its validation and test predictions to <code>results/<run>/</code>; ensembles, figures,
+tables and every number in this paper are rebuilt from those files by <code>scripts/ensemble.py</code>,
+<code>scripts/make_figures.py</code> and <code>scripts/make_paper_numbers.py</code>. The occlusion probe is
+<code>scripts/occlusion_analysis.py</code>, the Grad-CAM analysis <code>scripts/gradcam_analysis.py</code>, and the
+Kaggle predictions <code>scripts/predict_kaggle.py</code>, and the competition test overlap and clean comparison
+<code>scripts/overlap_check.py</code>.
+</main>
+</div>
+<footer>Every number on this page is generated from the repository's <code>results/</code> by
+<code>scripts/make_paper_numbers.py</code>; this page is built from <code>paper/main.tex</code> by
+<code>paper/build_html.py</code>. Code under the MIT licence.</footer>
+<a class="top" href="#" aria-label="Back to top">&#8593;</a>
+<script>(()=>{
+const links=[...document.querySelectorAll('nav.toc a')];const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('on'));
+const a=map.get(e.target.id);if(a)a.classList.add('on')}})},{rootMargin:'0px 0px -75% 0px'});
+document.querySelectorAll('main h2[id],main h3[id]').forEach(h=>obs.observe(h));
+const up=document.querySelector('.top');addEventListener('scroll',()=>up.classList.toggle('show',scrollY>900));
+const d=document.querySelector('nav.toc details'),mq=matchMedia('(min-width:981px)');
+const sync=()=>{d.open=mq.matches};sync();mq.addEventListener('change',sync);
+links.forEach(a=>a.addEventListener('click',()=>{if(!mq.matches)d.open=false}));
+})();</script>
+</body>
+</html>
