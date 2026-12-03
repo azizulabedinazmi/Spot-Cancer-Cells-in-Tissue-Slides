@@ -25,5 +25,23 @@
     "public": "0.9690",
     "private": "0.9655",
     "status": "SubmissionStatus.COMPLETE"
+  },
+  {
+    "tag": "PcamFour",
+    "file": "results/kaggle/pcam_models/submission_pcam4.csv",
+    "message": "PCam-trained 3x convnext_tiny_192 + effnet_b2_192, D4 TTA (cc82284)",
+    "date": "2026-12-03 07:24:17.527000",
+    "public": "0.9773",
+    "private": "0.9788",
+    "status": "SubmissionStatus.COMPLETE"
+  },
+  {
+    "tag": "AllSix",
+    "file": "results/kaggle/pcam_models/submission_all6.csv",
+    "message": "final: 4 PCam-trained + 2 Kaggle-trained models, D4 TTA (cc82284)",
+    "date": "2026-12-03 07:24:45.263000",
+    "public": "0.9769",
+    "private": "0.9785",
+    "status": "SubmissionStatus.COMPLETE"
   }
 ]

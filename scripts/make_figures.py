@@ -42,22 +42,26 @@ def save(fig, name):
 
 
 def curves():
-    fig, ax = plt.subplots(1, 2, figsize=(9, 3.2))
+    fig, ax = plt.subplots(1, 2, figsize=(9, 3.6), layout="constrained")
+    fig.get_layout_engine().set(wspace=0.08)
     for i, (run, lab) in enumerate(LABELS.items()):
         h = R / run / "history.csv"
         if not h.exists():
             continue
         d = pd.read_csv(h)
         ax[0].plot(d.epoch + 1, d.train_loss, "-o", ms=3, color=OKABE[i], label=lab)
-        ax[1].plot(d.epoch + 1, d.val_auc, "-o", ms=3, color=OKABE[i], label=lab)
-    ax[0].set(xlabel="epoch", ylabel="training BCE loss")
-    ax[1].set(xlabel="epoch", ylabel="validation AUC (EMA, no TTA)")
-    ax[1].legend(fontsize=8, frameon=False)
+        ax[1].plot(d.epoch + 1, d.val_auc, "-o", ms=3, color=OKABE[i])
+    ax[0].set(xlabel="epoch", ylabel="training BCE loss", title="training loss")
+    ax[1].set(xlabel="epoch", ylabel="validation AUC", title="validation AUC (EMA weights, no TTA)")
+    for a in ax:
+        a.title.set_fontsize(9)
+    fig.legend(*ax[0].get_legend_handles_labels(), loc="outside lower center", ncol=3, fontsize=8, frameon=False)
     save(fig, "training_curves")
 
 
 def roc(y):
-    fig, ax = plt.subplots(figsize=(4.2, 4))
+    fig, ax = plt.subplots(1, 2, figsize=(9, 3.9), layout="constrained")
+    fig.get_layout_engine().set(wspace=0.08)
     for i, (run, lab) in enumerate(LABELS.items()):
         p = R / run / "preds_test_d4.npy"
         if not p.exists():
@@ -65,18 +69,16 @@ def roc(y):
         fpr, tpr, _ = roc_curve(y, np.load(p))
         auc = json.loads((R / run / "metrics.json").read_text())
         auc = auc.get("test_d4", auc.get("test"))["auc"]
-        ax.plot(fpr, tpr, color=OKABE[i], lw=1.4, label=f"{lab} ({auc:.4f})")
-    ax.plot([0, 1], [0, 1], ":", color="grey", lw=0.8)
-    ax.set(xlabel="false positive rate", ylabel="true positive rate", title="PCam test, D4 TTA")
-    ax.legend(fontsize=7, frameon=False, loc="lower right")
-    ins = ax.inset_axes([0.35, 0.35, 0.35, 0.3])
-    for i, run in enumerate(LABELS):
-        p = R / run / "preds_test_d4.npy"
-        if p.exists():
-            fpr, tpr, _ = roc_curve(y, np.load(p))
-            ins.plot(fpr, tpr, color=OKABE[i], lw=1)
-    ins.set(xlim=(0, 0.2), ylim=(0.7, 1.0))
-    ins.tick_params(labelsize=6)
+        ax[0].plot(fpr, tpr, color=OKABE[i], lw=1.3, label=f"{lab} (AUC {auc:.4f})")
+        ax[1].plot(fpr, tpr, color=OKABE[i], lw=1.3)
+    ax[0].plot([0, 1], [0, 1], ":", color="grey", lw=0.8)
+    ax[0].add_patch(plt.Rectangle((0, 0.7), 0.2, 0.3, fill=False, ec="k", lw=0.7, ls="--"))
+    ax[0].set(xlabel="false positive rate", ylabel="true positive rate", title="full ROC")
+    ax[1].set(xlim=(0, 0.2), ylim=(0.7, 1.0), xlabel="false positive rate", ylabel="true positive rate",
+              title="zoom: false positive rate below 0.2 (dashed box)", xticks=np.arange(0, 0.21, 0.05))
+    for a in ax:
+        a.title.set_fontsize(9)
+    fig.legend(*ax[0].get_legend_handles_labels(), loc="outside lower center", ncol=2, fontsize=8, frameon=False)
     save(fig, "roc_test")
 
 
@@ -123,6 +125,29 @@ def centre_hist(run="convnext_tiny_192_seed0"):
     save(fig, "centre_ratio_hist")
 
 
+def occlusion():
+    p = R / "occlusion" / "metrics.json"
+    if not p.exists():
+        return
+    d = json.loads(p.read_text())
+    runs = [("convnext_tiny_192_seed0", "ConvNeXt-T"), ("effnet_b2_192_seed0", "EfficientNet-B2")]
+    modes = [("full", "full patch"), ("no_centre", "label window hidden"), ("centre_only", "only label window")]
+    fig, ax = plt.subplots(figsize=(5.6, 3))
+    w = 0.26
+    for j, (mode, lab) in enumerate(modes):
+        xs = np.arange(len(runs)) + (j - 1) * w
+        vals = [d[r][mode]["auc"] for r, _ in runs]
+        err = np.array([[d[r][mode]["auc"] - d[r][mode]["auc_ci"][0],
+                         d[r][mode]["auc_ci"][1] - d[r][mode]["auc"]] for r, _ in runs]).T
+        ax.bar(xs, vals, w, yerr=err, color=OKABE[j], label=lab, capsize=2)
+        for x, v in zip(xs, vals):
+            ax.text(x, v + 0.004, f"{v:.3f}", ha="center", fontsize=7)
+    ax.set_xticks(range(len(runs)), [n for _, n in runs])
+    ax.set(ylim=(0.75, 1.0), ylabel="PCam test AUC (D4 TTA)")
+    ax.legend(fontsize=8, frameon=False, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3)
+    save(fig, "occlusion")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default=str(ROOT / "data" / "pcam"))
@@ -133,6 +158,7 @@ if __name__ == "__main__":
     roc(y)
     gradcam_examples()
     centre_hist()
+    occlusion()
     if a.paper_dir:
         dst = Path(a.paper_dir)
         dst.mkdir(parents=True, exist_ok=True)

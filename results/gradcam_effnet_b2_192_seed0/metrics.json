@@ -1,0 +1,50 @@
+{
+  "ckpt": "checkpoints/effnet_b2_192_seed0/best.pt",
+  "model": "efficientnet_b2.ra_in1k",
+  "img_size": 192,
+  "n": 2000,
+  "uniform_baseline": 0.1111111111111111,
+  "centre_ratio_all": {
+    "mean": 0.10120483487844467,
+    "std": 0.10973205417394638,
+    "median": 0.07200261950492859,
+    "n": 1619
+  },
+  "centre_ratio_tumour_tp": {
+    "mean": 0.18694040179252625,
+    "std": 0.07408469915390015,
+    "median": 0.1781078577041626,
+    "n": 748
+  },
+  "centre_ratio_tumour_fn": {
+    "mean": 0.0618479885160923,
+    "std": 0.10787660628557205,
+    "median": 0.017566826194524765,
+    "n": 233
+  },
+  "centre_ratio_normal_tn": {
+    "mean": 0.012629981152713299,
+    "std": 0.053945839405059814,
+    "median": 0.0,
+    "n": 627
+  },
+  "centre_ratio_normal_fp": {
+    "mean": 0.15360309183597565,
+    "std": 0.06360262632369995,
+    "median": 0.1653750240802765,
+    "n": 11
+  },
+  "centre_ratio_random_weights": {
+    "mean": 0.08265729993581772,
+    "std": 0.07053883373737335,
+    "median": 0.05961480736732483,
+    "n": 2000
+  },
+  "randomisation_spearman": {
+    "mean": -0.01605264431582187,
+    "std": 0.2836576388537161,
+    "median": -0.02508303259884683,
+    "n": 1619
+  },
+  "share_tp_centre_above_uniform": 0.8917112299465241
+}

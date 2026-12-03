@@ -150,6 +150,23 @@ if __name__ == "__main__":
                 if tag:
                     tex += macro(f"kaggle{tag}Private", f"{float(s['private']):.4f}") + macro(f"kaggle{tag}Public", f"{float(s['public']):.4f}")
 
+    occ = load("occlusion")
+    if occ:
+        for run, key in (("convnext_tiny_192_seed0", "Cnx"), ("effnet_b2_192_seed0", "Eff")):
+            if run in occ:
+                for mode, mk in (("full", "Full"), ("no_centre", "NoCentre"), ("centre_only", "CentreOnly")):
+                    tex += macro(f"occ{key}{mk}", f4(occ[run][mode]["auc"]))
+                    tex += macro(f"occ{key}{mk}Acc", pct(occ[run][mode]["acc"]))
+                    tex += macro(f"occ{key}{mk}Lo", f4(occ[run][mode]["auc_ci"][0]))
+                    tex += macro(f"occ{key}{mk}Hi", f4(occ[run][mode]["auc_ci"][1]))
+                tex += macro(f"occ{key}Drop", f"{occ[run]['full']['auc'] - occ[run]['no_centre']['auc']:.3f}")
+
+    # seed spread of the main model, for comparing ablation effects with training noise
+    if len(main) > 1:
+        aucs = [m["test_d4"]["auc"] for m in main]
+        tex += macro("mainAucMin", f4(min(aucs))) + macro("mainAucMax", f4(max(aucs)))
+        tex += macro("mainAucRange", f"{max(aucs) - min(aucs):.4f}")
+
     ph = R / "pilot_convnext_tiny_192_e6_seed0" / "history.csv"
     if ph.exists():
         import pandas as pd
@@ -165,6 +182,26 @@ if __name__ == "__main__":
         c = json.loads(kc.read_text())
         tex += macro("kaggleNTrainAll", f"{c['train_labels.csv']['rows']:,}")
         tex += macro("kaggleNTest", f"{c['sample_submission.csv']['rows']:,}")
+
+    ov = R / "kaggle" / "overlap.json"
+    if ov.exists():
+        o = json.loads(ov.read_text())
+        for split, key in (("train", "Train"), ("valid", "Valid"), ("test", "Test")):
+            tex += macro(f"ov{key}N", f"{o[f'pcam_{split}_in_kaggle_test']:,}")
+        names = {"KgConvnext": "KgConvnext", "KgEffnet": "KgEffnet", "TwoModel": "TwoModel", "PcConvnext0": "PcConvnext",
+                 "PcEffnet": "PcEffnet", "PcamFour": "PcamFour", "AllSix": "AllSix"}
+        diffs = {"diff_PcConvnext0_vs_KgConvnext": "Convnext", "diff_PcEffnet_vs_KgEffnet": "Effnet",
+                 "diff_PcamFour_vs_TwoModel": "Ens"}
+        for split, pre in (("test", "sub"), ("valid", "subV")):
+            s = o["subsets"].get(split, {})
+            for k, n in names.items():
+                if k in s:
+                    tex += macro(f"{pre}{n}", f4(s[k]["auc"]))
+            for k, n in diffs.items():
+                if k in s:
+                    d = s[k]
+                    tex += macro(f"{pre}Diff{n}", f"{d['diff']:+.4f}") + macro(f"{pre}Diff{n}Lo", f"{d['ci'][0]:+.4f}")
+                    tex += macro(f"{pre}Diff{n}Hi", f"{d['ci'][1]:+.4f}")
 
     (out / "numbers.tex").write_text(tex)
     print(tex)

@@ -43,13 +43,12 @@ def auc_rows():
 
 def results_svg():
     rows = auc_rows()
-    g = load("gradcam_convnext_tiny_192_seed0")
     lo, hi = 0.95, 1.0
     w, bar_x, bar_w = 1200, 360, 600
-    h = 90 + 38 * len(rows) + (150 if g else 20)
+    h = 90 + 38 * len(rows) + 175
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" '
              f'aria-labelledby="rt rd"><title id="rt">Results</title><desc id="rd">Animated bar chart of PCam test AUC '
-             f'with eight-view test-time augmentation for each model, and the Grad-CAM centre-mass ratio.</desc>',
+             f'with eight-view test-time augmentation for each model, and occlusion results.</desc>',
              '<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#38BDF8"/>'
              '<stop offset="0.5" stop-color="#E879F9"/><stop offset="1" stop-color="#F2B705"/></linearGradient>'
              '<style>text{font-family:"Segoe UI",Helvetica,Arial,sans-serif}'
@@ -71,27 +70,32 @@ def results_svg():
                      f'width="{bar_w * frac:.1f}" height="20" rx="10" fill="{fill}"/>')
         parts.append(f'<text class="v" style="animation-delay:{0.15 * i + 1.2:.2f}s" x="{bar_x + bar_w + 16}" y="{y + 19}" '
                      f'fill="#F8FAFC" font-size="15" font-weight="700">{auc:.4f}</text>')
-    if g:
+    occ = json.loads((R / "occlusion" / "metrics.json").read_text()) if (R / "occlusion" / "metrics.json").exists() else None
+    if occ and "convnext_tiny_192_seed0" in occ:
+        o = occ["convnext_tiny_192_seed0"]
         y0 = 90 + 38 * len(rows) + 30
         parts.append(f'<text x="40" y="{y0}" fill="#F8FAFC" font-size="22" font-weight="700">'
-                     'Share of Grad-CAM inside the 32x32 label window</text>')
-        items = [("tumour, correct", g["centre_ratio_tumour_tp"]["mean"], "url(#g)"),
-                 ("random weights", g["centre_ratio_random_weights"]["mean"], "#475569"),
-                 ("uniform map", 1 / 9, "#334155")]
+                     'Occlusion: what does ConvNeXt-T need? (test AUC)</text>')
+        items = [("full patch", o["full"]["auc"], "url(#g)"),
+                 ("label window hidden", o["no_centre"]["auc"], "#E879F9"),
+                 ("only the label window", o["centre_only"]["auc"], "#475569")]
+        lo2 = 0.75
         for i, (label, v, fill) in enumerate(items):
             y = y0 + 16 + 34 * i
+            frac2 = (v - lo2) / (1 - lo2)
             parts.append(f'<text x="40" y="{y + 17}" fill="#E2E8F0" font-size="15">{label}</text>')
             parts.append(f'<rect x="{bar_x}" y="{y + 3}" width="{bar_w}" height="18" rx="9" fill="#1E293B"/>')
             parts.append(f'<rect class="b" style="animation-delay:{1.0 + 0.2 * i:.2f}s" x="{bar_x}" y="{y + 3}" '
-                         f'width="{bar_w * v:.1f}" height="18" rx="9" fill="{fill}"/>')
+                         f'width="{bar_w * frac2:.1f}" height="18" rx="9" fill="{fill}"/>')
             parts.append(f'<text class="v" style="animation-delay:{2.0 + 0.2 * i:.2f}s" x="{bar_x + bar_w + 16}" '
-                         f'y="{y + 17}" fill="#F8FAFC" font-size="15" font-weight="700">{v:.3f}</text>')
+                         f'y="{y + 17}" fill="#F8FAFC" font-size="15" font-weight="700">{v:.4f}</text>')
+        parts.append(f'<text x="{bar_x}" y="{y0 + 16 + 34 * 3 + 14}" fill="#64748B" font-size="12">axis 0.75 to 1.00</text>')
     parts.append("</svg>")
     (A / "results.svg").write_text("\n".join(parts), encoding="utf-8")
     print("wrote assets/results.svg")
 
 
-def gradcam_gif(run="convnext_tiny_192_seed0", scale=3):
+def gradcam_gif(run="convnext_tiny_192_seed0", scale=2):
     p = R / f"gradcam_{run}" / "examples.npz"
     if not p.exists():
         return
@@ -107,7 +111,7 @@ def gradcam_gif(run="convnext_tiny_192_seed0", scale=3):
     pad, cols = 10, 4
     rows = (len(tiles) + cols - 1) // cols
     frames = []
-    for t in list(np.linspace(0, 0.6, 8)) + [0.6] * 6 + list(np.linspace(0.6, 0, 8)) + [0.0] * 4:
+    for t in list(np.linspace(0, 0.6, 6)) + [0.6] * 4 + list(np.linspace(0.6, 0, 6)) + [0.0] * 3:
         canvas = Image.new("RGB", (cols * (s + pad) + pad, rows * (s + pad + 22) + pad), (11, 16, 32))
         dr = ImageDraw.Draw(canvas)
         for j, (img, heat, kind, prob) in enumerate(tiles):
@@ -117,8 +121,8 @@ def gradcam_gif(run="convnext_tiny_192_seed0", scale=3):
             canvas.paste(im, (x, y))
             dr.rectangle([x + 32 * scale, y + 32 * scale, x + 64 * scale, y + 64 * scale], outline=(56, 189, 248), width=2)
             dr.text((x + 4, y + s + 4), f"{kind}  p(tumour)={prob:.2f}", fill=(226, 232, 240))
-        frames.append(canvas.quantize(colors=192))
-    frames[0].save(A / "gradcam.gif", save_all=True, append_images=frames[1:], duration=110, loop=0, optimize=True)
+        frames.append(canvas.quantize(colors=128))
+    frames[0].save(A / "gradcam.gif", save_all=True, append_images=frames[1:], duration=140, loop=0, optimize=True)
     print("wrote assets/gradcam.gif", round((A / "gradcam.gif").stat().st_size / 1e6, 2), "MB")
 
 
