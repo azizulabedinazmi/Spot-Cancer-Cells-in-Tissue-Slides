@@ -1,1 +1,85 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" aria-labelledby="pt pd" role="img" viewBox="0 0 1200 260"><title id="pt">Pipeline</title><desc id="pd">Animated pipeline: a 96 pixel H and E patch is augmented on the GPU, upscaled to 192 pixels, classified by a ConvNeXt or EfficientNet backbone with eight-view test-time augmentation, and explained with Grad-CAM that is scored against the central 32 pixel label window.</desc><defs><linearGradient id="pbg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#0B1020"/><stop offset="1" stop-color="#1A0F2E"/></linearGradient><linearGradient id="edge" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#F2B705"/></linearGradient><radialGradient id="heat" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FDE047"/><stop offset=".45" stop-color="#F97316" stop-opacity=".8"/><stop offset="1" stop-color="#7C3AED" stop-opacity="0"/></radialGradient><pattern id="tissue" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#F9A8D4"/><circle cx="4" cy="4" r="2.4" fill="#6D28D9"/><circle cx="10" cy="9" r="1.8" fill="#7C3AED"/></pattern><style>@keyframes travel{0%{transform:translateX(0);opacity:0}8%,92%{opacity:1}}@keyframes spin{0%,15%{transform:rotate(0deg)}25%,40%{transform:rotate(90deg)}50%,65%{transform:rotate(180deg)}75%,90%{transform:rotate(270deg)}}@keyframes grow{0%{transform:scale(.75)}50%{transform:scale(1)}}@keyframes bar{0%{transform:scaleY(.35)}50%{transform:scaleY(1)}}@keyframes glow{0%{opacity:.35}50%{opacity:1}}text{font-family:&apos;Segoe UI&apos;,&apos;Helvetica Neue&apos;,Helvetica,Arial,sans-serif}.card{fill:#111827;stroke:url(#edge);stroke-width:1.5}.h{fill:#f8fafc;font-size:16px;font-weight:700}.s{fill:#94a3b8;font-size:12.5px}.flow{stroke:url(#edge);stroke-width:3;fill:none;stroke-dasharray:8 10;animation:dash 1.2s linear infinite}.dot{animation:travel 4.8s linear infinite}.bar,.grow,.spin{transform-box:fill-box}.grow,.spin{transform-origin:center}.spin{animation:spin 6s linear infinite}.grow{animation:grow 3s ease-in-out infinite}.bar{animation:bar 2.4s ease-in-out infinite;transform-origin:bottom}.glow{animation:glow 2.6s ease-in-out infinite}</style></defs><rect width="1200" height="260" fill="url(#pbg)" rx="18"/><path d="M150 120 H1060" class="flow"/><circle cx="140" cy="120" r="6" fill="#F2B705" class="dot"/><rect width="160" height="170" x="30" y="40" class="card" rx="14"/><rect width="80" height="80" x="70" y="62" fill="url(#tissue)" rx="4"/><rect width="26.7" height="26.7" x="96.7" y="88.7" fill="none" stroke="#38BDF8" stroke-width="2"/><text x="110" y="170" class="h" text-anchor="middle">96 px patch</text><text x="110" y="190" class="s" text-anchor="middle">label = centre 32 px</text><rect width="170" height="170" x="240" y="40" class="card" rx="14"/><g class="spin"><rect width="70" height="70" x="290" y="62" fill="url(#tissue)" rx="4"/><path fill="#F2B705" d="M290 62 h22 l-22 22z"/></g><text x="325" y="170" class="h" text-anchor="middle">GPU augment</text><text x="325" y="190" class="s" text-anchor="middle">D4 + HED stain jitter</text><rect width="160" height="170" x="460" y="40" class="card" rx="14"/><g class="grow"><rect width="90" height="90" x="495" y="52" fill="url(#tissue)" rx="4"/></g><text x="540" y="170" class="h" text-anchor="middle">x2 upscale</text><text x="540" y="190" class="s" text-anchor="middle">96 to 192 px</text><rect width="180" height="170" x="670" y="40" class="card" rx="14"/><g fill="#38BDF8"><rect width="16" height="70" x="700" y="70" class="bar" rx="3"/><rect width="16" height="60" x="724" y="80" class="bar" rx="3" style="animation-delay:.2s"/><rect width="16" height="50" x="748" y="90" fill="#E879F9" class="bar" rx="3" style="animation-delay:.4s"/><rect width="16" height="40" x="772" y="100" fill="#E879F9" class="bar" rx="3" style="animation-delay:.6s"/><rect width="16" height="30" x="796" y="110" fill="#F2B705" class="bar" rx="3" style="animation-delay:.8s"/></g><text x="760" y="170" class="h" text-anchor="middle">ConvNeXt / EffNet</text><text x="760" y="190" class="s" text-anchor="middle">8-view TTA, ensemble</text><rect width="270" height="170" x="900" y="40" class="card" rx="14"/><rect width="90" height="90" x="925" y="58" fill="url(#tissue)" rx="4"/><circle cx="970" cy="103" r="34" fill="url(#heat)" class="glow"/><rect width="30" height="30" x="955" y="88" fill="none" stroke="#38BDF8" stroke-width="2"/><text x="1030" y="80" fill="#F8FAFC" font-size="14" font-weight="700">p(tumour)</text><rect width="120" height="10" x="1030" y="88" fill="#1F2937" rx="5"/><rect width="108" height="10" x="1030" y="88" fill="url(#edge)" rx="5"><animate attributeName="width" dur="4.8s" repeatCount="indefinite" values="10;108;108;10"/></rect><text x="1030" y="124" fill="#F8FAFC" font-size="14" font-weight="700">centre-mass ratio</text><text x="1030" y="142" fill="#94A3B8" font-size="12.5">vs. uniform 0.111</text><text x="1035" y="180" class="h" text-anchor="middle">Grad-CAM, checked</text><text x="1035" y="198" class="s" text-anchor="middle">randomisation sanity test</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-labelledby="pt pd">
+  <title id="pt">Pipeline</title>
+  <desc id="pd">Animated pipeline: a 96 pixel H and E patch is augmented on the GPU, upscaled to 192 pixels, classified by a ConvNeXt or EfficientNet backbone with eight-view test-time augmentation, and explained with Grad-CAM that is scored against the central 32 pixel label window.</desc>
+  <defs>
+    <linearGradient id="pbg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0B1020"/><stop offset="1" stop-color="#1A0F2E"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#F2B705"/>
+    </linearGradient>
+    <radialGradient id="heat" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FDE047"/><stop offset="0.45" stop-color="#F97316" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#7C3AED" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="tissue" width="12" height="12" patternUnits="userSpaceOnUse">
+      <rect width="12" height="12" fill="#F9A8D4"/>
+      <circle cx="4" cy="4" r="2.4" fill="#6D28D9"/><circle cx="10" cy="9" r="1.8" fill="#7C3AED"/>
+    </pattern>
+    <style>
+      text { font-family: 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+      .card { fill: #111827; stroke: url(#edge); stroke-width: 1.5; }
+      .h { fill: #F8FAFC; font-size: 16px; font-weight: 700; }
+      .s { fill: #94A3B8; font-size: 12.5px; }
+      .flow { stroke: url(#edge); stroke-width: 3; fill: none; stroke-dasharray: 8 10; animation: dash 1.2s linear infinite; }
+      @keyframes dash { to { stroke-dashoffset: -36; } }
+      .dot { animation: travel 4.8s linear infinite; }
+      @keyframes travel { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translateX(930px); opacity: 0; } }
+      .spin { animation: spin 6s linear infinite; transform-box: fill-box; transform-origin: center; }
+      @keyframes spin { 0%,15% { transform: rotate(0deg); } 25%,40% { transform: rotate(90deg); } 50%,65% { transform: rotate(180deg); } 75%,90% { transform: rotate(270deg); } 100% { transform: rotate(360deg); } }
+      .grow { animation: grow 3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      @keyframes grow { 0%,100% { transform: scale(.75); } 50% { transform: scale(1); } }
+      .bar { animation: bar 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom; }
+      @keyframes bar { 0%,100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+      .glow { animation: glow 2.6s ease-in-out infinite; }
+      @keyframes glow { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+    </style>
+  </defs>
+  <rect width="1200" height="260" rx="18" fill="url(#pbg)"/>
+  <path class="flow" d="M150 120 H1060"/>
+  <circle class="dot" cx="140" cy="120" r="6" fill="#F2B705"/>
+
+  <!-- 1 patch -->
+  <rect class="card" x="30" y="40" width="160" height="170" rx="14"/>
+  <rect x="70" y="62" width="80" height="80" rx="4" fill="url(#tissue)"/>
+  <rect x="96.7" y="88.7" width="26.7" height="26.7" fill="none" stroke="#38BDF8" stroke-width="2"/>
+  <text class="h" x="110" y="170" text-anchor="middle">96 px patch</text>
+  <text class="s" x="110" y="190" text-anchor="middle">label = centre 32 px</text>
+
+  <!-- 2 augment -->
+  <rect class="card" x="240" y="40" width="170" height="170" rx="14"/>
+  <g class="spin"><rect x="290" y="62" width="70" height="70" rx="4" fill="url(#tissue)"/><path d="M290 62 h22 l-22 22z" fill="#F2B705"/></g>
+  <text class="h" x="325" y="170" text-anchor="middle">GPU augment</text>
+  <text class="s" x="325" y="190" text-anchor="middle">D4 + HED stain jitter</text>
+
+  <!-- 3 upscale -->
+  <rect class="card" x="460" y="40" width="160" height="170" rx="14"/>
+  <g class="grow"><rect x="495" y="52" width="90" height="90" rx="4" fill="url(#tissue)"/></g>
+  <text class="h" x="540" y="170" text-anchor="middle">x2 upscale</text>
+  <text class="s" x="540" y="190" text-anchor="middle">96 to 192 px</text>
+
+  <!-- 4 backbone -->
+  <rect class="card" x="670" y="40" width="180" height="170" rx="14"/>
+  <g fill="#38BDF8">
+    <rect class="bar" x="700" y="70" width="16" height="70" rx="3"/>
+    <rect class="bar" x="724" y="80" width="16" height="60" rx="3" style="animation-delay:.2s"/>
+    <rect class="bar" x="748" y="90" width="16" height="50" rx="3" style="animation-delay:.4s" fill="#E879F9"/>
+    <rect class="bar" x="772" y="100" width="16" height="40" rx="3" style="animation-delay:.6s" fill="#E879F9"/>
+    <rect class="bar" x="796" y="110" width="16" height="30" rx="3" style="animation-delay:.8s" fill="#F2B705"/>
+  </g>
+  <text class="h" x="760" y="170" text-anchor="middle">ConvNeXt / EffNet</text>
+  <text class="s" x="760" y="190" text-anchor="middle">8-view TTA, ensemble</text>
+
+  <!-- 5 grad-cam -->
+  <rect class="card" x="900" y="40" width="270" height="170" rx="14"/>
+  <rect x="925" y="58" width="90" height="90" rx="4" fill="url(#tissue)"/>
+  <circle class="glow" cx="970" cy="103" r="34" fill="url(#heat)"/>
+  <rect x="955" y="88" width="30" height="30" fill="none" stroke="#38BDF8" stroke-width="2"/>
+  <text x="1030" y="80" fill="#F8FAFC" font-size="14" font-weight="700">p(tumour)</text>
+  <rect x="1030" y="88" width="120" height="10" rx="5" fill="#1F2937"/>
+  <rect x="1030" y="88" width="108" height="10" rx="5" fill="url(#edge)"><animate attributeName="width" values="10;108;108;10" dur="4.8s" repeatCount="indefinite"/></rect>
+  <text x="1030" y="124" fill="#F8FAFC" font-size="14" font-weight="700">centre-mass ratio</text>
+  <text x="1030" y="142" fill="#94A3B8" font-size="12.5">vs. uniform 0.111</text>
+  <text class="h" x="1035" y="180" text-anchor="middle">Grad-CAM, checked</text>
+  <text class="s" x="1035" y="198" text-anchor="middle">randomisation sanity test</text>
+</svg>

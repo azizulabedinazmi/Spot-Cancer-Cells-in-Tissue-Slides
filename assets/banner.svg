@@ -1,1 +1,106 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" aria-labelledby="t d" role="img" viewBox="0 0 1200 320"><title id="t">Spot Cancer Cells in Tissue Slides</title><desc id="d">Animated banner: H and E stained tissue cells drift while a scanner line sweeps across and a Grad-CAM heat glow pulses over a tumour cluster.</desc><defs><linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#0B1020"/><stop offset=".55" stop-color="#1A0F2E"/><stop offset="1" stop-color="#2A0E2A"/></linearGradient><linearGradient id="title" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#38BDF8"/><stop offset=".5" stop-color="#E879F9"/><stop offset="1" stop-color="#F2B705"/><animateTransform attributeName="gradientTransform" dur="8s" repeatCount="indefinite" type="translate" values="-0.6 0; 0.6 0; -0.6 0"/></linearGradient><linearGradient id="scan" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#38BDF8" stop-opacity="0"/><stop offset=".8" stop-color="#38BDF8" stop-opacity=".35"/><stop offset="1" stop-color="#E0F2FE" stop-opacity=".95"/></linearGradient><radialGradient id="cam" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FDE047" stop-opacity=".95"/><stop offset=".35" stop-color="#F97316" stop-opacity=".7"/><stop offset=".7" stop-color="#DC2626" stop-opacity=".35"/><stop offset="1" stop-color="#7C3AED" stop-opacity="0"/></radialGradient><radialGradient id="cell" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#F9A8D4"/><stop offset="1" stop-color="#DB2777" stop-opacity=".55"/></radialGradient><radialGradient id="nuc" cx=".4" cy=".35" r=".65"><stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#4C1D95"/></radialGradient><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path fill="none" stroke="#38BDF8" stroke-opacity=".07" stroke-width="1" d="M32 0H0V32"/></pattern><clipPath id="clip"><rect width="1200" height="320" rx="18"/></clipPath><style>@keyframes drift{0%{transform:translate(0,0)}50%{transform:translate(14px,-10px)}}@keyframes pulse{0%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.08)}}@keyframes scan{0%{transform:translateX(-220px)}}@keyframes blink{0%{stroke-opacity:.4}50%{stroke-opacity:1}}.drift1{animation:drift 14s ease-in-out infinite}.drift2{animation:drift 18s ease-in-out infinite reverse}.drift3{animation:drift 11s ease-in-out infinite;animation-delay:-4s}.pulse{animation:pulse 3.2s ease-in-out infinite;transform-origin:930px 165px;transform-box:view-box}.scanline{animation:scan 6s cubic-bezier(.45,0,.55,1) infinite}.fade1{opacity:0;animation:fade 1.2s ease-out .2s forwards}.fade2,.fade3{opacity:0;animation:fade 1.2s ease-out .9s forwards}.fade3{animation:fade 1.2s ease-out 1.6s forwards}.box{animation:blink 3.2s ease-in-out infinite}text{font-family:&apos;Segoe UI&apos;,&apos;Helvetica Neue&apos;,Helvetica,Arial,sans-serif}</style></defs><g clip-path="url(#clip)"><rect width="1200" height="320" fill="url(#bg)"/><rect width="1200" height="320" fill="url(#grid)"/><g class="drift1" opacity=".8"><ellipse cx="660" cy="70" fill="url(#cell)" rx="30" ry="22"/><circle cx="664" cy="68" r="9" fill="url(#nuc)"/><ellipse cx="740" cy="250" fill="url(#cell)" rx="34" ry="24"/><circle cx="735" cy="252" r="10" fill="url(#nuc)"/><ellipse cx="1120" cy="80" fill="url(#cell)" rx="28" ry="20"/><circle cx="1118" cy="82" r="8" fill="url(#nuc)"/><ellipse cx="610" cy="190" fill="url(#cell)" rx="22" ry="17"/><circle cx="612" cy="190" r="7" fill="url(#nuc)"/></g><g class="drift2" opacity=".75"><ellipse cx="800" cy="110" fill="url(#cell)" rx="26" ry="19"/><circle cx="803" cy="108" r="8" fill="url(#nuc)"/><ellipse cx="1080" cy="260" fill="url(#cell)" rx="32" ry="22"/><circle cx="1084" cy="258" r="9" fill="url(#nuc)"/><ellipse cx="1150" cy="175" fill="url(#cell)" rx="22" ry="18"/><circle cx="1148" cy="176" r="7" fill="url(#nuc)"/><ellipse cx="560" cy="290" fill="url(#cell)" rx="26" ry="18"/><circle cx="560" cy="290" r="7" fill="url(#nuc)"/></g><circle cx="930" cy="165" r="110" fill="url(#cam)" class="pulse"/><g class="drift3"><ellipse cx="905" cy="140" fill="#BE185D" fill-opacity=".6" rx="30" ry="26"/><circle cx="905" cy="140" r="17" fill="url(#nuc)"/><ellipse cx="955" cy="150" fill="#BE185D" fill-opacity=".6" rx="28" ry="25"/><circle cx="957" cy="149" r="16" fill="url(#nuc)"/><ellipse cx="925" cy="192" fill="#BE185D" fill-opacity=".6" rx="31" ry="26"/><circle cx="923" cy="193" r="18" fill="url(#nuc)"/><ellipse cx="975" cy="200" fill="#BE185D" fill-opacity=".6" rx="24" ry="21"/><circle cx="976" cy="200" r="13" fill="url(#nuc)"/><ellipse cx="880" cy="190" fill="#BE185D" fill-opacity=".6" rx="22" ry="20"/><circle cx="880" cy="191" r="12" fill="url(#nuc)"/></g><rect width="192" height="192" x="834" y="69" fill="none" stroke="#E0F2FE" stroke-dasharray="6 6" stroke-opacity=".35" rx="4"/><rect width="128" height="128" x="866" y="101" fill="none" stroke="#38BDF8" stroke-width="2.5" class="box" rx="4"/><text x="1030" y="62" fill="#E0F2FE" fill-opacity=".75" font-size="13">96 px patch</text><text x="996" y="244" fill="#38BDF8" font-size="13">label window</text><g class="scanline"><rect width="220" height="320" x="0" y="0" fill="url(#scan)"/></g><text x="56" y="122" fill="url(#title)" class="fade1" font-size="50" font-weight="800">Spot Cancer Cells</text><text x="56" y="176" fill="url(#title)" class="fade1" font-size="50" font-weight="800">in Tissue Slides</text><text x="58" y="218" fill="#CBD5E1" class="fade2" font-size="19">Transfer learning on PatchCamelyon + Grad-CAM you can check</text><g class="fade3"><rect width="118" height="30" x="58" y="240" fill="#38BDF8" fill-opacity=".15" stroke="#38BDF8" rx="15"/><text x="117" y="260" fill="#7DD3FC" font-size="14" text-anchor="middle">PyTorch + timm</text><rect width="96" height="30" x="186" y="240" fill="#E879F9" fill-opacity=".15" stroke="#E879F9" rx="15"/><text x="234" y="260" fill="#F0ABFC" font-size="14" text-anchor="middle">Grad-CAM</text><rect width="150" height="30" x="292" y="240" fill="#F2B705" fill-opacity=".15" stroke="#F2B705" rx="15"/><text x="367" y="260" fill="#FDE68A" font-size="14" text-anchor="middle">RTX 4060 + T4 x2</text></g></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="t d">
+  <title id="t">Spot Cancer Cells in Tissue Slides</title>
+  <desc id="d">Animated banner: H and E stained tissue cells drift while a scanner line sweeps across and a Grad-CAM heat glow pulses over a tumour cluster.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B1020"/>
+      <stop offset="0.55" stop-color="#1A0F2E"/>
+      <stop offset="1" stop-color="#2A0E2A"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38BDF8"/>
+      <stop offset="0.5" stop-color="#E879F9"/>
+      <stop offset="1" stop-color="#F2B705"/>
+      <animateTransform attributeName="gradientTransform" type="translate" values="-0.6 0; 0.6 0; -0.6 0" dur="8s" repeatCount="indefinite"/>
+    </linearGradient>
+    <linearGradient id="scan" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0"/>
+      <stop offset="0.8" stop-color="#38BDF8" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#E0F2FE" stop-opacity="0.95"/>
+    </linearGradient>
+    <radialGradient id="cam" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FDE047" stop-opacity="0.95"/>
+      <stop offset="0.35" stop-color="#F97316" stop-opacity="0.7"/>
+      <stop offset="0.7" stop-color="#DC2626" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#7C3AED" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cell" cx="0.4" cy="0.4" r="0.6">
+      <stop offset="0" stop-color="#F9A8D4"/>
+      <stop offset="1" stop-color="#DB2777" stop-opacity="0.55"/>
+    </radialGradient>
+    <radialGradient id="nuc" cx="0.4" cy="0.35" r="0.65">
+      <stop offset="0" stop-color="#A78BFA"/>
+      <stop offset="1" stop-color="#4C1D95"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#38BDF8" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+    <clipPath id="clip"><rect width="1200" height="320" rx="18"/></clipPath>
+    <style>
+      .drift1 { animation: drift 14s ease-in-out infinite; }
+      .drift2 { animation: drift 18s ease-in-out infinite reverse; }
+      .drift3 { animation: drift 11s ease-in-out infinite; animation-delay: -4s; }
+      @keyframes drift { 0%,100% { transform: translate(0,0); } 50% { transform: translate(14px,-10px); } }
+      .pulse { animation: pulse 3.2s ease-in-out infinite; transform-origin: 930px 165px; transform-box: view-box; }
+      @keyframes pulse { 0%,100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.08); } }
+      .scanline { animation: scan 6s cubic-bezier(.45,0,.55,1) infinite; }
+      @keyframes scan { 0% { transform: translateX(-220px); } 100% { transform: translateX(1250px); } }
+      .fade1 { opacity: 0; animation: fade 1.2s ease-out .2s forwards; }
+      .fade2 { opacity: 0; animation: fade 1.2s ease-out .9s forwards; }
+      .fade3 { opacity: 0; animation: fade 1.2s ease-out 1.6s forwards; }
+      @keyframes fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+      .box { animation: blink 3.2s ease-in-out infinite; }
+      @keyframes blink { 0%,100% { stroke-opacity: .4; } 50% { stroke-opacity: 1; } }
+      text { font-family: 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+    </style>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="1200" height="320" fill="url(#bg)"/>
+    <rect width="1200" height="320" fill="url(#grid)"/>
+
+    <!-- normal tissue cells (eosin cytoplasm, haematoxylin nuclei) -->
+    <g class="drift1" opacity="0.8">
+      <ellipse cx="660" cy="70" rx="30" ry="22" fill="url(#cell)"/><circle cx="664" cy="68" r="9" fill="url(#nuc)"/>
+      <ellipse cx="740" cy="250" rx="34" ry="24" fill="url(#cell)"/><circle cx="735" cy="252" r="10" fill="url(#nuc)"/>
+      <ellipse cx="1120" cy="80" rx="28" ry="20" fill="url(#cell)"/><circle cx="1118" cy="82" r="8" fill="url(#nuc)"/>
+      <ellipse cx="610" cy="190" rx="22" ry="17" fill="url(#cell)"/><circle cx="612" cy="190" r="7" fill="url(#nuc)"/>
+    </g>
+    <g class="drift2" opacity="0.75">
+      <ellipse cx="800" cy="110" rx="26" ry="19" fill="url(#cell)"/><circle cx="803" cy="108" r="8" fill="url(#nuc)"/>
+      <ellipse cx="1080" cy="260" rx="32" ry="22" fill="url(#cell)"/><circle cx="1084" cy="258" r="9" fill="url(#nuc)"/>
+      <ellipse cx="1150" cy="175" rx="22" ry="18" fill="url(#cell)"/><circle cx="1148" cy="176" r="7" fill="url(#nuc)"/>
+      <ellipse cx="560" cy="290" rx="26" ry="18" fill="url(#cell)"/><circle cx="560" cy="290" r="7" fill="url(#nuc)"/>
+    </g>
+
+    <!-- tumour cluster: large crowded dark nuclei, explained by the Grad-CAM glow -->
+    <circle class="pulse" cx="930" cy="165" r="110" fill="url(#cam)"/>
+    <g class="drift3">
+      <ellipse cx="905" cy="140" rx="30" ry="26" fill="#BE185D" fill-opacity="0.6"/><circle cx="905" cy="140" r="17" fill="url(#nuc)"/>
+      <ellipse cx="955" cy="150" rx="28" ry="25" fill="#BE185D" fill-opacity="0.6"/><circle cx="957" cy="149" r="16" fill="url(#nuc)"/>
+      <ellipse cx="925" cy="192" rx="31" ry="26" fill="#BE185D" fill-opacity="0.6"/><circle cx="923" cy="193" r="18" fill="url(#nuc)"/>
+      <ellipse cx="975" cy="200" rx="24" ry="21" fill="#BE185D" fill-opacity="0.6"/><circle cx="976" cy="200" r="13" fill="url(#nuc)"/>
+      <ellipse cx="880" cy="190" rx="22" ry="20" fill="#BE185D" fill-opacity="0.6"/><circle cx="880" cy="191" r="12" fill="url(#nuc)"/>
+    </g>
+    <!-- the 32x32 label window, drawn as the centre of a 96x96 patch -->
+    <rect x="834" y="69" width="192" height="192" fill="none" stroke="#E0F2FE" stroke-opacity="0.35" stroke-dasharray="6 6" rx="4"/>
+    <rect class="box" x="866" y="101" width="128" height="128" fill="none" stroke="#38BDF8" stroke-width="2.5" rx="4"/>
+    <text x="1030" y="62" fill="#E0F2FE" fill-opacity="0.75" font-size="13">96 px patch</text>
+    <text x="996" y="244" fill="#38BDF8" font-size="13">label window</text>
+
+    <!-- scanner sweep -->
+    <g class="scanline"><rect x="0" y="0" width="220" height="320" fill="url(#scan)"/></g>
+
+    <!-- title block -->
+    <text class="fade1" x="56" y="122" font-size="50" font-weight="800" fill="url(#title)">Spot Cancer Cells</text>
+    <text class="fade1" x="56" y="176" font-size="50" font-weight="800" fill="url(#title)">in Tissue Slides</text>
+    <text class="fade2" x="58" y="218" font-size="19" fill="#CBD5E1">Transfer learning on PatchCamelyon + Grad-CAM you can check</text>
+    <g class="fade3">
+      <rect x="58" y="240" width="118" height="30" rx="15" fill="#38BDF8" fill-opacity="0.15" stroke="#38BDF8"/>
+      <text x="117" y="260" font-size="14" fill="#7DD3FC" text-anchor="middle">PyTorch + timm</text>
+      <rect x="186" y="240" width="96" height="30" rx="15" fill="#E879F9" fill-opacity="0.15" stroke="#E879F9"/>
+      <text x="234" y="260" font-size="14" fill="#F0ABFC" text-anchor="middle">Grad-CAM</text>
+      <rect x="292" y="240" width="150" height="30" rx="15" fill="#F2B705" fill-opacity="0.15" stroke="#F2B705"/>
+      <text x="367" y="260" font-size="14" fill="#FDE68A" text-anchor="middle">RTX 4060 + T4 x2</text>
+    </g>
+  </g>
+</svg>
