@@ -7,13 +7,14 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-38BDF8?style=for-the-badge" alt="MIT licence"/></a>
-  <img src="https://img.shields.io/badge/python-3.10%2B-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54" alt="Python 3.10+"/>
-  <img src="https://img.shields.io/badge/PyTorch-2.x-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch"/>
-  <img src="https://img.shields.io/badge/timm-1.0-FDEE21?style=for-the-badge&logo=huggingface&logoColor=black" alt="timm"/>
-  <a href="https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides/ci.yml?style=for-the-badge&label=CI" alt="CI status"/></a>
-  <img src="https://img.shields.io/badge/code%20style-ruff-D7FF64?style=for-the-badge&logo=ruff&logoColor=black" alt="ruff"/>
-  <img src="https://img.shields.io/badge/Kaggle-T4%20x2-20BEFF?style=for-the-badge&logo=kaggle&logoColor=white" alt="Kaggle T4 x2"/>
+  <a href="LICENSE"><img src="assets/badges/license.svg" alt="MIT licence"/></a>
+  <a href="https://www.python.org/"><img src="assets/badges/python.svg" alt="Python 3.10+"/></a>
+  <a href="https://pytorch.org/"><img src="assets/badges/pytorch.svg" alt="PyTorch 2.x"/></a>
+  <a href="https://github.com/huggingface/pytorch-image-models"><img src="assets/badges/timm.svg" alt="timm 1.0"/></a>
+  <a href="tests/"><img src="assets/badges/tests.svg" alt="Tests: pytest and ruff"/></a>
+  <a href="https://docs.astral.sh/ruff/"><img src="assets/badges/ruff.svg" alt="Code style: ruff"/></a>
+  <a href="notebooks/02_kaggle_t4x2.ipynb"><img src="assets/badges/kaggle.svg" alt="Kaggle T4 x2"/></a>
+  <a href="https://orcid.org/0009-0003-5269-6900"><img src="assets/badges/orcid.svg" alt="ORCID 0009-0003-5269-6900"/></a>
 </p>
 
 ## TL;DR
@@ -179,8 +180,8 @@ one seed; Grad-CAM is coarse (6x6 feature map). This is a research benchmark, no
 ## Paper
 
 <p align="center">
-  <a href="paper/cancerspot_paper.pdf"><img src="https://img.shields.io/badge/Paper-PDF%20(two--column)-0369A1?style=for-the-badge" alt="Paper PDF"/></a>
-  <a href="paper/index.html"><img src="https://img.shields.io/badge/Paper-web%20version-38BDF8?style=for-the-badge" alt="Paper web version"/></a>
+  <a href="paper/cancerspot_paper.pdf"><img src="assets/badges/paper_pdf.svg" alt="Paper PDF (two-column)"/></a>
+  <a href="paper/index.html"><img src="assets/badges/paper_web.svg" alt="Paper web version"/></a>
 </p>
 
 *Where Does the Model Look? Transfer-Learned Metastasis Detection on PatchCamelyon Relies on Context Outside
@@ -199,6 +200,8 @@ cd paper; latexmk -pdf main.tex; cd ..
 
 ## Citation
 
+Author: **Azizul Abedin Azmi**, ORCID [0009-0003-5269-6900](https://orcid.org/0009-0003-5269-6900).
+
 Paper (works with any BibTeX style):
 
 ```bibtex
@@ -207,7 +210,8 @@ Paper (works with any BibTeX style):
   title        = {Where Does the Model Look? Transfer-Learned Metastasis Detection on {PatchCamelyon} Relies on Context Outside the Label Window},
   year         = {2026},
   howpublished = {\url{https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides}},
-  note         = {Preprint}
+  note         = {Preprint. Author ORCID: 0009-0003-5269-6900},
+  orcid        = {0009-0003-5269-6900}
 }
 ```
 
@@ -219,9 +223,15 @@ Code (`@software` is a biblatex type; classic BibTeX styles treat it as `@misc`)
   title   = {Spot Cancer Cells in Tissue Slides: transfer learning and checkable Grad-CAM on PatchCamelyon},
   year    = {2026},
   version = {1.0.0},
-  url     = {https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides}
+  url     = {https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides},
+  note    = {Author ORCID: 0009-0003-5269-6900},
+  orcid   = {0009-0003-5269-6900}
 }
 ```
+
+BibTeX has no standard ORCID field: the `orcid` field is kept for tools that read it and ignored by the rest,
+so the ORCID is also in `note`, which every style prints. `CITATION.cff` carries it too, which GitHub uses for
+the "Cite this repository" button.
 
 Please also cite PCam (Veeling et al., 2018, arXiv:1806.03962) and Camelyon16 (Ehteshami Bejnordi et al.,
 JAMA 2017, doi:10.1001/jama.2017.14585).
