@@ -34,3 +34,8 @@ paper/*.fdb_latexmk
 paper/*.fls
 paper/*.log
 paper/*.out
+
+# not committed: rebuildable or duplicated
+results/**/submission*.csv
+results/**/*predict*.log
+figures/*.pdf

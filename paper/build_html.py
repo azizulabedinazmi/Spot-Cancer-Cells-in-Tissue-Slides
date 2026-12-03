@@ -193,16 +193,20 @@ def convert():
         return ", ".join(out)
     body = sub_cmd(body, "Cref", lambda k: ref(k, True))
     body = sub_cmd(body, "cref", lambda k: ref(k))
+    # numbered like unsrtnat: in order of first citation anywhere in the text
     cited = []
-
-    def cite(keys, paren):
-        out = []
-        for k in [x.strip() for x in keys.split(",")]:
+    for m in re.finditer(r"\\cite[pt]\{([^}]*)\}", body):
+        for k in [x.strip() for x in m.group(1).split(",")]:
             if k not in cited:
                 cited.append(k)
-            who, yr = cite_label(refs[k])
-            out.append(f'<a class="cite" href="#ref-{k}">{html.escape(who)}{", " if paren else " ("}{yr}{"" if paren else ")"}</a>')
-        return ("(" + "; ".join(out) + ")") if paren else ", ".join(out)
+    num = {k: i + 1 for i, k in enumerate(cited)}
+
+    def cite(keys, paren):
+        ks = [x.strip() for x in keys.split(",")]
+        links = ", ".join(f'<a class="cite" href="#ref-{k}">{num[k]}</a>' for k in sorted(ks, key=num.get))
+        if paren:
+            return f"[{links}]"
+        return ", ".join(f'{html.escape(cite_label(refs[k])[0])} [<a class="cite" href="#ref-{k}">{num[k]}</a>]' for k in ks)
     body = sub_cmd(body, "citep", lambda k: cite(k, True))
     body = sub_cmd(body, "citet", lambda k: cite(k, False))
 
@@ -393,7 +397,10 @@ td:not(:first-child),th:not(:first-child){text-align:right}tr:last-child td{bord
 .eq{position:relative;overflow-x:auto;margin:18px 0;padding:6px 48px 6px 0}.eqn{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px}
 code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);padding:1px 5px;border-radius:4px;color:var(--code);word-break:break-word}
 .cite{white-space:nowrap}
-ol.refs{font-size:15px;padding-left:22px}ol.refs li{margin:10px 0;word-break:break-word}.rt{font-weight:600}
+ol.refs{font-size:15px;line-height:1.55;list-style:none;padding:0;counter-reset:r}
+ol.refs li{position:relative;padding-left:44px;margin:0 0 9px;overflow-wrap:anywhere;counter-increment:r}
+ol.refs li:before{content:"[" counter(r) "]";position:absolute;left:0;width:36px;text-align:right;color:var(--acc);font-weight:600}
+.rt{font-weight:600}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:26px 20px 50px;text-align:center}
 .top{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;
 display:grid;place-items:center;font:700 20px/1 system-ui;opacity:0;pointer-events:none;transition:opacity .2s}

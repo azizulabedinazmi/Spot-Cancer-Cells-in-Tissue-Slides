@@ -25,7 +25,7 @@
   {\textcolor{csblue}{\thesection}}{0.6em}{#1}[{\vspace{2pt}\color{cssky}\titlerule[1.2pt]}]
 \titleformat{\subsection}{\sffamily\large\bfseries\color{csink}}{\textcolor{csblue}{\thesubsection}}{0.6em}{#1}
 \titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{csink}}{\thesubsubsection}{0.6em}{#1}
-\titleformat{\paragraph}[runin]{\sffamily\normalsize\bfseries\color{csblue}}{}{0pt}{#1.}
+\titleformat{\paragraph}[runin]{\sffamily\normalsize\bfseries\color{csblue}}{}{0pt}{#1}
 \titlespacing*{\section}{0pt}{14pt plus 4pt minus 2pt}{8pt plus 2pt}
 \titlespacing*{\subsection}{0pt}{10pt plus 3pt minus 2pt}{5pt plus 2pt}
 \titlespacing*{\paragraph}{0pt}{6pt plus 2pt minus 1pt}{0.6em}
@@ -54,8 +54,12 @@
 \RequirePackage{multicol}
 \AtBeginDocument{\newgeometry{textheight=9.2in, textwidth=7.0in, top=0.85in, headheight=14pt, headsep=18pt, footskip=26pt}}
 \setlength{\columnsep}{0.28in}
-\setlength{\columnseprule}{0.4pt}
-\renewcommand{\columnseprulecolor}{\color{cssky!35}}
+\setlength{\columnseprule}{0pt}
+% references: numbered [n], small type, tight even spacing, ragged right so long URLs do not stretch lines
+\AtBeginDocument{%
+  \setlength{\bibsep}{3pt plus 0.5pt}%
+  \renewcommand{\bibfont}{\small\raggedright}%
+  \renewcommand{\bibnumfmt}[1]{\textcolor{csblue}{[#1]}}}
 \RequirePackage{etoolbox}
 \AtBeginEnvironment{tabular}{\rowcolors{2}{cstint}{white}}
 \setlength{\parindent}{1em}
