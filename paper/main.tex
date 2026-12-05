@@ -15,24 +15,34 @@
 \usepackage{doi}
 \usepackage{xcolor}
 \usepackage{cleveref}
-\usepackage{cancerspot}
+\usepackage{preprint}
 
 % Every number below comes from the repository: scripts/make_paper_numbers.py -> generated/numbers.tex
 \IfFileExists{generated/numbers.tex}{\input{generated/numbers.tex}}{}
 \newcommand{\res}[1]{\ifcsname #1\endcsname\csname #1\endcsname\else\textbf{\textcolor{red}{[#1]}}\fi}
 
+% Notes to the author: kept in the source, hidden in the PDF. \showdraftnotestrue shows them.
+\newif\ifshowdraftnotes
+\showdraftnotesfalse
+\newcommand{\draftnote}[1]{\ifshowdraftnotes\textcolor{ppsun}{[Draft note: #1]}\else\ignorespaces\fi}
+
 \title{Where Does the Model Look? On PatchCamelyon, Tissue Outside the Label Window Is Enough to Predict the Label}
 
 \author{\href{https://orcid.org/0009-0003-5269-6900}{\includegraphics[scale=0.06]{orcid.pdf}\hspace{1mm}Azizul Abedin Azmi} \\
-	Independent Researcher \\
-	Dhaka, Bangladesh \\
+	{\small Independent Researcher, Dhaka, Bangladesh}
 }
+
+\date{December 2026}
 
 \renewcommand{\headeright}{Preprint}
 \renewcommand{\undertitle}{Preprint}
 \renewcommand{\shorttitle}{Where does the model look on PatchCamelyon?}
-\renewcommand{\cssubtitle}{ConvNeXt and EfficientNet on 327,680 histology patches, checked with occlusion, Grad-CAM and the Kaggle leaderboard}
-\renewcommand{\csrepo}{\href{https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides}{github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides}}
+\renewcommand{\ppsubtitle}{ConvNeXt and EfficientNet on 327,680 histology patches, checked with occlusion, Grad-CAM and the Kaggle leaderboard}
+\renewcommand{\ppcategory}{cs.CV}
+\renewcommand{\pplinks}{%
+  \pplink{\faGithub}{https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides}{Spot-Cancer-Cells-in-Tissue-Slides}%
+  \qquad\pplink{\faKaggle}{https://www.kaggle.com/code/azizulabedinazmi/cancerspot-t4x2}{Kaggle notebook}}
+\renewcommand{\ppkeywords}{computational pathology; PatchCamelyon; transfer learning; Grad-CAM; occlusion; explainability}
 
 \hypersetup{
 pdftitle={Where Does the Model Look? On PatchCamelyon, Tissue Outside the Label Window Is Enough to Predict the Label},
@@ -41,10 +51,10 @@ pdfkeywords={computational pathology, PatchCamelyon, transfer learning, Grad-CAM
 }
 
 \begin{document}
-\csfront{
+\ppfront{
 \maketitle
 
-\begin{csabstract}
+\begin{abstract}
 PatchCamelyon (PCam) is a benchmark of 327,680 lymph-node histology patches of 96$\times$96 pixels in which a
 patch is labelled tumour only if its central 32$\times$32 window contains tumour. This rule tells us where the
 evidence for a label must be, which lets us test whether a classifier actually uses it. We fine-tune
@@ -65,21 +75,8 @@ that the decision depends on the centre. We also show that the Kaggle competitio
 plus test. On its PCam-test part, which no selection step saw, our PCam pipeline beats our Kaggle pipeline by
 \res{subDiffEns} AUC; the two pipelines differ in more than the selection split. Code, configurations, run
 logs, predictions and both notebooks are released.
-\end{csabstract}
+\end{abstract}
 
-\keywords{computational pathology \and PatchCamelyon \and transfer learning \and Grad-CAM \and occlusion \and explainability}
-
-\begin{csfindings}
-\raggedcolumns
-\begin{multicols}{2}
-\begin{itemize}\setlength\itemsep{1pt}
-	\item \textbf{Accuracy.} ConvNeXt-Tiny: test AUC \res{mainAucTTA} $\pm$ \res{mainAucTTAStd} over \res{mainSeeds} seeds; four-model ensemble \res{ensEnsBAuc}.
-	\item \textbf{The surround is enough.} Hiding the label window: AUC \res{occCnxFull} $\rightarrow$ \res{occCnxNoCentre}. Showing only the window: \res{occCnxCentreOnly}.
-	\item \textbf{Grad-CAM and occlusion disagree.} The model with more centre-focused maps (\res{rvPairEff} vs \res{rvPairCnx} of the mass) loses less AUC when the centre is hidden (one seed each).
-	\item \textbf{Kaggle.} Competition test = PCam validation + test. On the part no selection step saw, our PCam pipeline beats our Kaggle pipeline by \res{subDiffEns} AUC; final private AUC \res{kaggleAllSixPrivate}.
-\end{itemize}
-\end{multicols}
-\end{csfindings}
 }
 
 %==========================================================================================
@@ -100,7 +97,7 @@ depend on the trained weights \citep{adebayo2018sanity}. PCam has a property tha
 what Grad-CAM says with what the model actually needs.
 
 \paragraph{Contributions.}
-\begin{itemize}
+\begin{enumerate}
 	\item A compact, reproducible transfer-learning recipe for PCam that runs on a consumer laptop GPU
 	(RTX 4060, 8\,GB) and on free Kaggle T4 GPUs, reported over three seeds with bootstrap intervals on the
 	official test split, with ablations of input upscaling, HED stain jitter and dihedral test-time
@@ -118,7 +115,7 @@ what Grad-CAM says with what the model actually needs.
 	\res{subDiffEns} AUC above our Kaggle pipeline (random holdout), a comparison of whole pipelines.
 	\item Open code, configurations, per-run logs (seed, commit, hardware), test predictions and two notebooks,
 	one for a local GPU and one for Kaggle T4$\times$2, from which every number in this paper is generated.
-\end{itemize}
+\end{enumerate}
 
 %==========================================================================================
 \section{Related Work}
@@ -264,6 +261,14 @@ T4 GPU; it was launched before the pilot finished and uses the 6-epoch schedule.
 
 %==========================================================================================
 \section{Results}
+\begin{ppkeybox}[Key findings]
+\begin{itemize}\setlength\itemsep{1pt}
+	\item \textbf{Accuracy.} ConvNeXt-Tiny: test AUC \res{mainAucTTA} $\pm$ \res{mainAucTTAStd} over \res{mainSeeds} seeds; four-model ensemble \res{ensEnsBAuc}.
+	\item \textbf{The surround is enough.} Hiding the label window: AUC \res{occCnxFull} $\rightarrow$ \res{occCnxNoCentre}. Showing only the window: \res{occCnxCentreOnly}.
+	\item \textbf{Grad-CAM and occlusion disagree.} The model with more centre-focused maps (\res{rvPairEff} vs \res{rvPairCnx} of the mass) loses less AUC when the centre is hidden (one seed each).
+	\item \textbf{Kaggle.} Competition test = PCam validation + test. On the part no selection step saw, our PCam pipeline beats our Kaggle pipeline by \res{subDiffEns} AUC; final private AUC \res{kaggleAllSixPrivate}.
+\end{itemize}
+\end{ppkeybox}
 \subsection{Benchmark}
 \begin{table*}[!t]
 	\centering
@@ -290,7 +295,7 @@ in the first or second epoch, and \cref{fig:roc} the ROC curves.
 
 \begin{figure*}[!t]
 	\centering
-	\IfFileExists{figures/training_curves.pdf}{\includegraphics[width=0.92\linewidth]{figures/training_curves.pdf}}{\textbf{[figure pending]}}
+	\IfFileExists{figures/training_curves.pdf}{\includegraphics[width=0.82\linewidth]{figures/training_curves.pdf}}{\textbf{[figure pending]}}
 	\caption{Training loss and validation AUC (EMA weights, no TTA) per epoch. The 6-epoch pilot over-fits after
 	epoch 2, which motivated the 3-epoch schedule.}
 	\label{fig:curves}
@@ -298,7 +303,7 @@ in the first or second epoch, and \cref{fig:roc} the ROC curves.
 
 \begin{figure*}[!t]
 	\centering
-	\IfFileExists{figures/roc_test.pdf}{\includegraphics[width=0.92\linewidth]{figures/roc_test.pdf}}{\textbf{[figure pending]}}
+	\IfFileExists{figures/roc_test.pdf}{\includegraphics[width=0.82\linewidth]{figures/roc_test.pdf}}{\textbf{[figure pending]}}
 	\caption{Test ROC curves with D4 TTA (seed 0 for single models). Left: full curves; right: zoom into the
 	dashed box (false-positive rate below 0.2).}
 	\label{fig:roc}
@@ -323,6 +328,26 @@ on the validation split the model without jitter is worse. Both differences are 
 between seeds of the same configuration (\res{mainAucRange}), so we do not claim that either choice matters at
 this scale; this agrees with participants who saw no gain from stain normalisation in the competition
 \citep{chen2019writeup}.
+
+\begin{table*}[!t]
+	\centering
+	\caption{Late submissions to the Kaggle competition (AUC). Kaggle models were trained on the competition
+	data and selected on a random holdout; PCam models were trained on PCam train and selected on PCam
+	validation. The six-model ensemble was fixed as the final submission before it was scored.}
+	\label{tab:kaggle}
+	\small
+	\begin{tabular}{lcc}
+		\toprule
+		Submission & Private & Public \\
+		\midrule
+		Kaggle-trained ConvNeXt-T 192 px & \res{kaggleKgConvnextPrivate} & \res{kaggleKgConvnextPublic} \\
+		Kaggle-trained EfficientNet-B2 192 px & \res{kaggleKgEffnetPrivate} & \res{kaggleKgEffnetPublic} \\
+		Kaggle-trained ensemble (2 models) & \res{kaggleTwoModelPrivate} & \res{kaggleTwoModelPublic} \\
+		PCam-trained ensemble (3 $\times$ ConvNeXt-T + EfficientNet-B2) & \res{kagglePcamFourPrivate} & \res{kagglePcamFourPublic} \\
+		All six models (final) & \res{kaggleAllSixPrivate} & \res{kaggleAllSixPublic} \\
+		\bottomrule
+	\end{tabular}
+\end{table*}
 
 \subsection{Where does the model look?}
 \begin{figure}[!htb]
@@ -383,7 +408,7 @@ did not have these patches reviewed by a pathologist and do not claim what tissu
 
 \begin{figure*}[!t]
 	\centering
-	\IfFileExists{figures/centre_ratio_hist.pdf}{\includegraphics[width=0.92\linewidth]{figures/centre_ratio_hist.pdf}}{\textbf{[figure pending]}}
+	\IfFileExists{figures/centre_ratio_hist.pdf}{\includegraphics[width=0.8\linewidth]{figures/centre_ratio_hist.pdf}}{\textbf{[figure pending]}}
 	\caption{Distribution of the Grad-CAM centre-mass ratio $\rho_C$ on the same \res{camCnxN} tumour and normal
 	test patches for both models (seed 0, no TTA). Dashed: uniform map (1/9). Dotted: mean for the same
 	architecture with random weights. EfficientNet-B2 maps that are zero everywhere (mostly true negatives) have
@@ -392,25 +417,6 @@ did not have these patches reviewed by a pathologist and do not claim what tissu
 \end{figure*}
 
 \subsection{Kaggle leaderboard}
-\begin{table*}[!t]
-	\centering
-	\caption{Late submissions to the Kaggle competition (AUC). Kaggle models were trained on the competition
-	data and selected on a random holdout; PCam models were trained on PCam train and selected on PCam
-	validation. The six-model ensemble was fixed as the final submission before it was scored.}
-	\label{tab:kaggle}
-	\small
-	\begin{tabular}{lcc}
-		\toprule
-		Submission & Private & Public \\
-		\midrule
-		Kaggle-trained ConvNeXt-T 192 px & \res{kaggleKgConvnextPrivate} & \res{kaggleKgConvnextPublic} \\
-		Kaggle-trained EfficientNet-B2 192 px & \res{kaggleKgEffnetPrivate} & \res{kaggleKgEffnetPublic} \\
-		Kaggle-trained ensemble (2 models) & \res{kaggleTwoModelPrivate} & \res{kaggleTwoModelPublic} \\
-		PCam-trained ensemble (3 $\times$ ConvNeXt-T + EfficientNet-B2) & \res{kagglePcamFourPrivate} & \res{kagglePcamFourPublic} \\
-		All six models (final) & \res{kaggleAllSixPrivate} & \res{kaggleAllSixPublic} \\
-		\bottomrule
-	\end{tabular}
-\end{table*}
 \Cref{tab:kaggle} lists our late submissions. On the competition data, the random holdout kept improving until
 the last of six epochs (holdout AUC above 0.997), unlike PCam's slide-disjoint validation, which peaked after
 one or two epochs. A holdout that shares slides with training can reward memorising slide appearance, though
@@ -464,23 +470,27 @@ should be read with care, and ensembling seeds is a reliable way to gain accurac
 
 %==========================================================================================
 \section{Limitations}
-\begin{itemize}
-	\item All results are patch-level. We do not aggregate to slides or patients, and the bootstrap intervals
-	ignore within-slide correlation and duplicate test images; seed-to-seed differences exceed them.
-	\item PCam comes from two Dutch centres in Camelyon16; we do not test other scanners, stains or organs.
-	\item The ablations use a single seed; their intervals reflect test sampling, not training variance.
-	\item Occlusion measures sufficiency, not use. The whole-patch mean fill leaks a little information about
-	the hidden region and shifts the input distribution; we did not try other fills (visible-pixel mean, blur,
-	inpainting), an equal-area off-centre control, swapping in a centre from a patch of the other class, or
-	retraining with masked inputs.
-	\item The occlusion and Grad-CAM analyses use one seed per architecture and two architectures. Grad-CAM is
-	coarse ($6\times6$ feature map), computed without TTA, and is one saliency method among many; the
-	centre-mass ratio is a localisation measure, not a faithfulness metric such as deletion curves.
-	\item The Kaggle comparison is between whole pipelines that differ in selection split, schedule, training
-	data, ensemble size and seeds. Late submissions are not ranked, and because the competition
-	test labels are public through PCam, leaderboard scores are only meaningful for models that never saw them.
-	\item This is a research benchmark, not a medical device, and has not been evaluated by pathologists.
-\end{itemize}
+\paragraph{Patch level only.} All results are patch-level. We do not aggregate to slides or patients, and the bootstrap intervals
+ignore within-slide correlation and duplicate test images; seed-to-seed differences exceed them.
+
+\paragraph{Two centres.} PCam comes from two Dutch centres in Camelyon16; we do not test other scanners, stains or organs.
+
+\paragraph{Single-seed ablations.} The ablations use a single seed; their intervals reflect test sampling, not training variance.
+
+\paragraph{What occlusion measures.} Occlusion measures sufficiency, not use. The whole-patch mean fill leaks a little information about
+the hidden region and shifts the input distribution; we did not try other fills (visible-pixel mean, blur,
+inpainting), an equal-area off-centre control, swapping in a centre from a patch of the other class, or
+retraining with masked inputs.
+
+\paragraph{Scope of the Grad-CAM comparison.} The occlusion and Grad-CAM analyses use one seed per architecture and two architectures. Grad-CAM is
+coarse ($6\times6$ feature map), computed without TTA, and is one saliency method among many; the
+centre-mass ratio is a localisation measure, not a faithfulness metric such as deletion curves.
+
+\paragraph{Kaggle comparison.} The Kaggle comparison is between whole pipelines that differ in selection split, schedule, training
+data, ensemble size and seeds. Late submissions are not ranked, and because the competition
+test labels are public through PCam, leaderboard scores are only meaningful for models that never saw them.
+
+\paragraph{Not a medical device.} This is a research benchmark, not a medical device, and has not been evaluated by pathologists.
 
 %==========================================================================================
 \section{Conclusion}
@@ -508,8 +518,10 @@ Code, configurations, run logs, predictions and both notebooks:
 \section*{Acknowledgments}
 We thank the creators of PCam and Camelyon16 for releasing the data, and Kaggle for free GPU time.
 
+{\small
 \bibliographystyle{unsrtnat}
 \bibliography{references}
+}
 
 \appendix
 \section{Reproducibility details}

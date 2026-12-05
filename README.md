@@ -188,7 +188,7 @@ one seed; Grad-CAM is coarse (6x6 feature map). This is a research benchmark, no
 
 *Where Does the Model Look? On PatchCamelyon, Tissue Outside the Label Window Is Enough to Predict the
 Label.* The paper lives in this repository: [`paper/main.tex`](paper/main.tex) (LaTeX source,
-style in `paper/cancerspot.sty`), [`paper/cancerspot_paper.pdf`](paper/cancerspot_paper.pdf) (two-column PDF)
+two-column arXiv preprint style in `paper/preprint.sty` on top of `paper/arxiv.sty`), [`paper/cancerspot_paper.pdf`](paper/cancerspot_paper.pdf) (PDF)
 and [`paper/index.html`](paper/index.html) (responsive web version with light and dark mode, built from the
 same source by `paper/build_html.py`). Every number in both comes from `results/generated/numbers.tex`.
 References were checked one by one: [`paper/references_check.md`](paper/references_check.md).

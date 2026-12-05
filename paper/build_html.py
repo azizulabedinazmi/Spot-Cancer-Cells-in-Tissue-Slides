@@ -141,8 +141,14 @@ def convert():
     tex = (HERE / "main.tex").read_text(encoding="utf-8")
     nums, refs = numbers(), bib()
     title = re.search(r"\\title\{(.*?)\}\n", tex).group(1)
-    subtitle = re.search(r"\\renewcommand\{\\cssubtitle\}\{(.*?)\}\n", tex).group(1)
-    tex = sub_cmd(tex, "csfront", lambda x: x)
+    subtitle = re.search(r"\\renewcommand\{\\ppsubtitle\}\{(.*?)\}\n", tex).group(1)
+    meta = {
+        "category": re.search(r"\\renewcommand\{\\ppcategory\}\{(.*?)\}\n", tex).group(1),
+        "date": re.search(r"\\date\{(.*?)\}\n", tex).group(1),
+        "keywords": [k.strip() for k in re.search(r"\\renewcommand\{\\ppkeywords\}\{(.*?)\}\n", tex).group(1).split(";")],
+        "kaggle": re.search(r"\\pplink\{\\faKaggle\}\{([^}]*)\}", tex).group(1),
+    }
+    tex = sub_cmd(tex, "ppfront", lambda x: x)
     tex = re.sub(r"\\raggedcolumns|\\(begin|end)\{multicols\}(\{2\})?", "", tex)
     body = tex.split("\\maketitle", 1)[1].split("\\end{document}", 1)[0]
     body = re.sub(r"(?<!\\)%.*", "", body)
@@ -153,6 +159,7 @@ def convert():
     body = sub_cmd(body, "IfFileExists", ife, 3)
     body = sub_cmd(body, "input", lambda p: (HERE / p).read_text(encoding="utf-8"))
     body = sub_cmd(body, "res", lambda k: nums.get(k, f"[{k}]"))
+    body = sub_cmd(body, "draftnote", lambda t: "")
 
     # labels: number sections, figures, tables, equations in document order
     labels, counters = {}, {"sec": 0, "sub": 0, "fig": 0, "tab": 0, "eq": 0, "app": 0}
@@ -264,14 +271,15 @@ def convert():
     body = re.sub(r"\\begin\{table\*?\}\[[^\]]*\](.*?)\\end\{table\*?\}", floatenv("table"), body, flags=re.S)
 
     # boxes, lists
-    body = body.replace("\\begin{csabstract}", '<section class="abstract" id="abstract"><h2>Abstract</h2><p>')
-    body = body.replace("\\end{csabstract}", "</p></section>")
-    body = body.replace("\\begin{csfindings}", '<aside class="findings"><h2>Key findings</h2>').replace("\\end{csfindings}", "</aside>")
+    kw = '<p class="kw"><b>Keywords:</b> ' + "; ".join(html.escape(k) for k in meta["keywords"]) + "</p>"
+    body = body.replace("\\begin{abstract}", '<section class="abstract" id="abstract"><p><b class="lab">Abstract.</b> ')
+    body = body.replace("\\end{abstract}", f"</p>{kw}</section>")
+    body = re.sub(r"\\begin\{ppkeybox\}\[([^\]]*)\]", r'<aside class="keybox"><div class="kt">\1</div>', body)
+    body = body.replace("\\end{ppkeybox}", "</aside>")
     body = re.sub(r"\\begin\{itemize\}(\\setlength\\itemsep\{[^}]*\})?", "<ul>", body)
     body = body.replace("\\end{itemize}", "</ul>")
+    body = body.replace("\\begin{enumerate}", '<ol class="list">').replace("\\end{enumerate}", "</ol>")
     body = re.sub(r"\\item\s+", "<li>", body)
-    body = sub_cmd(body, "keywords", lambda k: '<p class="kw">' + "".join(
-        f"<span>{w.strip()}</span>" for w in k.split("\\and")) + "</p>")
 
     # sections
     toc = []
@@ -317,6 +325,7 @@ def convert():
 
     # bibliography
     reflist = "".join(bib_entry_html(k, refs[k]) for k in cited)
+    body = re.sub(r"\{\\small\s*(\\bibliographystyle.*?\\bibliography\{[^}]*\})\s*\}", r"\1", body, flags=re.S)
     body = re.sub(r"\\bibliographystyle\{[^}]*\}\s*\\bibliography\{[^}]*\}",
                   f'<h2 id="s-references"><span class="num"></span>References</h2><ol class="refs">{reflist}</ol>', body)
     toc.insert(-1, ("", "References", "s-references", 1))
@@ -347,71 +356,71 @@ def convert():
             out.append(f"<p>{b}</p>")
     body = "\n".join(out)
     body = restore_math(body, math)
-    return title, subtitle, body, toc
+    return title, subtitle, meta, body, toc
 
 
 CSS = """
-:root{--bg:#ffffff;--fg:#1e293b;--muted:#64748b;--line:#e2e8f0;--card:#f8fafc;--tint:#f0f7fc;--acc:#0369a1;--sky:#38bdf8;
---mag:#c026d3;--amb:#d97706;--navy:#0b1020;--code:#0f172a}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--fg:#e2e8f0;--muted:#94a3b8;--line:#1e293b;--card:#111827;
---tint:#0f1b2d;--acc:#38bdf8;--code:#e2e8f0}}
+:root{--bg:#ffffff;--fg:#1b2633;--muted:#5b6b7d;--line:#c9d6e3;--tint:#f1f6fb;--acc:#0072b2;--sun:#e69f00;
+--keyt:#ffffff;--code:#1b2633;--codebg:#f1f6fb}
+@media (prefers-color-scheme:dark){:root{--bg:#10161f;--fg:#e3e9f0;--muted:#9aa9b9;--line:#2b3a4b;--tint:#16212e;
+--acc:#56b4e9;--code:#e3e9f0;--codebg:#16212e;--keyt:#10161f}}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.65 "STIX Two Text","Times New Roman",Times,"Nimbus Roman",serif;
 -webkit-font-smoothing:antialiased}
-h1,h2,h3,.sans,figcaption,nav,.kw,th,td,.findings,.hero{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
+nav,.btns,.top{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
 a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
-.hero{background:radial-gradient(1200px 400px at 85% -10%,#1e3a8a55,transparent),var(--navy);color:#fff;padding:56px 20px 40px;position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--sky) 0 66%,var(--mag) 66% 88%,var(--amb) 88%)}
-.hero .in{max-width:1180px;margin:0 auto}
-.hero .tag{color:var(--sky);font-weight:700;letter-spacing:.12em;font-size:13px;text-transform:uppercase}
-.hero h1{font-size:clamp(28px,4.4vw,46px);line-height:1.15;margin:12px 0 14px;max-width:950px;letter-spacing:-.01em}
-.hero .sub{color:#bae6fd;font-size:clamp(16px,2vw,19px);max-width:820px;margin:0 0 22px}
-.hero .meta{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:15px;color:#cbd5e1}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid #334155;color:#fff;font-weight:600;font-size:14px}
-.btn.p{background:var(--sky);border-color:var(--sky);color:var(--navy)}.btn:hover{text-decoration:none;filter:brightness(1.1)}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px}
-nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0;font-size:14px}
-nav.toc b{display:block;color:var(--muted);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
-nav.toc a{display:block;color:var(--muted);padding:4px 0 4px 12px;border-left:2px solid var(--line);line-height:1.35}
-nav.toc a.l2{padding-left:24px;font-size:13px}nav.toc a.on{color:var(--acc);border-left-color:var(--acc);font-weight:600}
-main{padding:28px 0 80px;max-width:780px}
-h2{font-size:28px;line-height:1.25;margin:56px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--sky)}
-h3{font-size:21px;margin:36px 0 10px}
+.head{max-width:1060px;margin:0 auto;padding:30px 20px 6px}
+.bars{height:4px;background:var(--acc)}.bars+.bars{height:1.5px;background:var(--sun);margin:2px 0 0}
+.pre{display:flex;justify-content:space-between;font-variant:small-caps;letter-spacing:.04em;color:var(--muted);font-size:15px;margin:10px 0 0}
+.head h1{text-align:center;font-weight:700;font-size:clamp(26px,3.6vw,38px);line-height:1.2;margin:26px auto 10px;max-width:900px}
+.head .sub{text-align:center;font-style:italic;color:var(--muted);font-size:clamp(17px,2vw,20px);margin:0 auto 18px;max-width:800px}
+.who{text-align:center;margin:0}.who .aff{display:block;font-size:15px;color:var(--muted)}
+.idb{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#a6ce39;color:#fff;
+font:700 9px/1 system-ui,sans-serif;vertical-align:2px;margin-right:5px}
+.btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:12px 0 6px;font-size:14.5px}
+.btns a{display:inline-flex;gap:6px;align-items:center}.btns a.pdf{padding:3px 12px;border:1px solid var(--acc);border-radius:4px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:44px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:26px 0;font-size:13.5px}
+nav.toc b{display:block;color:var(--muted);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+nav.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a.l2{padding-left:24px;font-size:12.5px}nav.toc a.on{color:var(--acc);border-left-color:var(--acc);font-weight:600}
+main{padding:14px 0 80px;max-width:760px}
+h2{font-size:24px;line-height:1.3;margin:46px 0 10px}
+h3{font-size:19.5px;margin:30px 0 8px}
+h2,h3{font-weight:700;color:var(--fg)}
 .num{color:var(--acc);margin-right:12px;font-variant-numeric:tabular-nums}
-.runin{font-family:"Segoe UI",system-ui,sans-serif;color:var(--acc)}
-.abstract{background:var(--tint);border-left:4px solid var(--acc);border-radius:6px;padding:6px 24px 14px;margin-top:8px}
-.abstract h2{border:0;margin:14px 0 4px;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
-.kw{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
-.kw span{font-size:13px;padding:3px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
-.findings{border:1px solid var(--sky);border-radius:10px;padding:4px 22px 10px;margin:22px 0;background:linear-gradient(180deg,#38bdf814,transparent)}
-.findings h2{border:0;font-size:18px;margin:14px 0 4px}.findings ul{padding-left:20px;font-size:16px}
-.findings li{margin:6px 0}
-ul{padding-left:22px}li{margin:6px 0}
-figure{margin:30px 0}figure.fig img{width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--line)}
-figcaption{font-size:14.5px;color:var(--muted);line-height:1.55;margin-top:10px}figure.tab figcaption{margin:0 0 10px}
+.runin{font-weight:700}
+.abstract{background:var(--tint);border-left:3px solid var(--acc);border-radius:2px;padding:12px 22px;margin:14px 0 6px;font-size:16.5px}
+.abstract p{margin:0}.abstract .lab{color:var(--acc)}
+.abstract .kw{margin-top:10px;font-size:14.5px}.abstract .kw b{color:var(--acc)}
+.keybox{border:1px solid color-mix(in srgb,var(--acc) 60%,transparent);border-radius:2px;margin:16px 0 22px;font-size:16.5px}
+.keybox .kt{background:var(--acc);color:var(--keyt);font-weight:700;font-size:15px;padding:4px 12px}
+.keybox ul{margin:8px 0;padding:0 14px 0 32px}.keybox li{margin:4px 0}
+ul,ol.list{padding-left:24px}li{margin:5px 0}
+figure{margin:26px 0}figure.fig img{width:100%;height:auto;background:#fff;border:1px solid var(--line)}
+figcaption{font-size:15px;line-height:1.5;margin-top:8px}figure.tab figcaption{margin:0 0 8px}
 .fl{font-weight:700;color:var(--acc)}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
-table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
-th{background:var(--card);text-align:left;font-weight:600}th,td{padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
-td:not(:first-child),th:not(:first-child){text-align:right}tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--tint)}
-.eq{position:relative;overflow-x:auto;margin:18px 0;padding:6px 48px 6px 0}.eqn{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px}
-code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);padding:1px 5px;border-radius:4px;color:var(--code);word-break:break-word}
+.tablewrap{overflow-x:auto;border-top:1.5px solid var(--fg);border-bottom:1.5px solid var(--fg)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;border-bottom:1px solid var(--fg)}th,td{padding:5px 10px;white-space:nowrap}
+td:not(:first-child),th:not(:first-child){text-align:right}tbody tr:nth-child(even){background:var(--tint)}
+.eq{position:relative;overflow-x:auto;margin:16px 0;padding:6px 48px 6px 0}.eqn{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--muted)}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--codebg);padding:1px 4px;border-radius:3px;color:var(--code);word-break:break-word}
 .cite{white-space:nowrap}
-ol.refs{font-size:15px;line-height:1.55;list-style:none;padding:0;counter-reset:r}
-ol.refs li{position:relative;padding-left:44px;margin:0 0 9px;overflow-wrap:anywhere;counter-increment:r}
-ol.refs li:before{content:"[" counter(r) "]";position:absolute;left:0;width:36px;text-align:right;color:var(--acc);font-weight:600}
-.rt{font-weight:600}
-footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:26px 20px 50px;text-align:center}
-.top{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;
-display:grid;place-items:center;font:700 20px/1 system-ui;opacity:0;pointer-events:none;transition:opacity .2s}
+ol.refs{font-size:15px;line-height:1.5;list-style:none;padding:0;counter-reset:r}
+ol.refs li{position:relative;padding-left:40px;margin:0 0 8px;overflow-wrap:anywhere;counter-increment:r}
+ol.refs li:before{content:"[" counter(r) "]";position:absolute;left:0;width:32px;text-align:right;color:var(--acc)}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:22px 20px 46px;text-align:center}
+.top{position:fixed;right:18px;bottom:18px;width:42px;height:42px;border-radius:50%;background:var(--acc);color:#fff;
+display:grid;place-items:center;font:700 19px/1 system-ui;opacity:0;pointer-events:none;transition:opacity .2s}
 .top.show{opacity:.9;pointer-events:auto}
 .wrap>*{min-width:0}
-@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}nav.toc{position:static;max-height:none;padding:18px 0 0}
-nav.toc details{border:1px solid var(--line);border-radius:8px;padding:10px 14px}nav.toc summary{cursor:pointer;font-weight:600}}
+@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}nav.toc{position:static;max-height:none;padding:14px 0 0}
+nav.toc details{border:1px solid var(--line);border-radius:4px;padding:10px 14px}nav.toc summary{cursor:pointer;font-weight:600}}
 @media (min-width:981px){nav.toc summary{display:none}nav.toc details>div{display:block}}
-@media (max-width:600px){body{font-size:16px}h2{font-size:23px;margin-top:44px}h3{font-size:19px}.hero{padding:40px 18px 30px}
-.wrap{padding:0 16px}.abstract{padding:4px 16px 10px}.findings{padding:4px 16px 8px}}
-@media print{nav.toc,.top,.hero .btn{display:none}.wrap{display:block}.hero{background:#0b1020;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media (max-width:600px){body{font-size:17px}h2{font-size:21px;margin-top:38px}h3{font-size:18px}.head{padding:22px 16px 4px}
+.wrap{padding:0 16px}.abstract{padding:10px 14px}.pre{font-size:13px}}
+@media print{nav.toc,.top,.btns{display:none}.wrap{display:block}}
 """
 
 JS = """
@@ -426,7 +435,7 @@ links.forEach(a=>a.addEventListener('click',()=>{if(!mq.matches)d.open=false}));
 """
 
 
-def page(title, subtitle, body, toc):
+def page(title, subtitle, meta, body, toc):
     items = "".join(f'<a class="l{lvl}" href="#{sid}">{(num + " ") if num else ""}{t}</a>' for num, t, sid, lvl in toc)
     plain = re.sub(r"<[^>]+>", "", title)
     return f"""<!DOCTYPE html>
@@ -442,17 +451,20 @@ def page(title, subtitle, body, toc):
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body>
-<header class="hero"><div class="in">
-<div class="tag">Preprint &middot; PatchCamelyon &middot; explainability</div>
+<header class="head">
+<div class="bars"></div><div class="bars"></div>
+<div class="pre"><span>Preprint | {meta["category"]}</span><span>{meta["date"]}</span></div>
 <h1>{title}</h1>
 <p class="sub">{subtitle}</p>
-<div class="meta">
-<a href="https://orcid.org/0009-0003-5269-6900" style="color:#fff;font-weight:600">Azizul Abedin Azmi</a>
-<span>Independent Researcher, Dhaka, Bangladesh</span>
-<a class="btn p" href="cancerspot_paper.pdf">PDF</a>
-<a class="btn" href="{REPO}">Code</a>
-<a class="btn" href="{REPO}/tree/main/notebooks">Notebooks</a>
-</div></div></header>
+<p class="who"><a href="https://orcid.org/0009-0003-5269-6900"><span class="idb">iD</span>Azizul Abedin Azmi</a>
+<span class="aff">Independent Researcher, Dhaka, Bangladesh</span></p>
+<div class="btns">
+<a class="pdf" href="cancerspot_paper.pdf">PDF</a>
+<a href="{REPO}">Code on GitHub</a>
+<a href="{meta["kaggle"]}">Kaggle notebook</a>
+<a href="{REPO}/tree/main/notebooks">Notebooks</a>
+</div>
+</header>
 <div class="wrap">
 <nav class="toc"><details open><summary>Contents</summary><div><b>Contents</b>{items}</div></details></nav>
 <main>
@@ -470,8 +482,8 @@ def page(title, subtitle, body, toc):
 
 
 if __name__ == "__main__":
-    t, sub, body, toc = convert()
-    (HERE / "index.html").write_text(page(t, sub, body, toc), encoding="utf-8")
+    t, sub, meta, body, toc = convert()
+    (HERE / "index.html").write_text(page(t, sub, meta, body, toc), encoding="utf-8")
     print("wrote paper/index.html", round(len(body) / 1e3), "kB of body")
     if LEFTOVER:
         print("unhandled commands:", sorted(LEFTOVER))
