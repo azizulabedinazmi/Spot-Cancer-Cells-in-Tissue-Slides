@@ -16,8 +16,6 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from sklearn.metrics import roc_curve  # noqa: E402
 
-from cancerspot.data import ArraySplit  # noqa: E402
-
 ROOT = Path(__file__).resolve().parents[1]
 R, F = ROOT / "results", ROOT / "figures"
 OKABE = ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#F0E442", "#000000"]
@@ -108,20 +106,26 @@ def gradcam_examples(run="convnext_tiny_192_seed0"):
     save(fig, "gradcam_examples")
 
 
-def centre_hist(run="convnext_tiny_192_seed0"):
-    d = R / f"gradcam_{run}"
-    if not (d / "centre_ratio.npy").exists():
+def centre_hist():
+    runs = [("convnext_tiny_192_seed0", "ConvNeXt-T"), ("effnet_b2_192_seed0", "EfficientNet-B2")]
+    if not all((R / f"gradcam_{r}" / "centre_ratio.npy").exists() for r, _ in runs):
         return
-    r, y = np.load(d / "centre_ratio.npy"), np.load(d / "labels.npy")
-    fig, ax = plt.subplots(figsize=(4.6, 3))
+    fig, axes = plt.subplots(1, 2, figsize=(7.2, 2.9), sharey=True, layout="constrained")
     bins = np.linspace(0, 1, 41)
-    for c, lab, col in ((1, "tumour patches", OKABE[3]), (0, "normal patches", OKABE[0])):
-        v = r[(y == c) & ~np.isnan(r)]
-        ax.hist(v, bins=bins, alpha=0.6, color=col, label=f"{lab} (mean {v.mean():.2f})")
-    ax.axvline(1 / 9, color="k", ls="--", lw=1)
-    ax.text(1 / 9 + 0.01, ax.get_ylim()[1] * 0.9, "uniform map = 1/9", fontsize=7)
-    ax.set(xlabel="share of Grad-CAM mass in the central 32x32 window", ylabel="patches")
-    ax.legend(fontsize=8, frameon=False)
+    for ax, (run, name) in zip(axes, runs):
+        d = R / f"gradcam_{run}"
+        r, y = np.load(d / "centre_ratio.npy"), np.load(d / "labels.npy")
+        rand = json.loads((d / "metrics.json").read_text())["centre_ratio_random_weights"]["mean"]
+        for c, lab, col in ((1, "tumour", OKABE[3]), (0, "normal", OKABE[0])):
+            v = r[(y == c) & np.isfinite(r)]
+            ax.hist(v, bins=bins, alpha=0.6, color=col, label=f"{lab} (mean {v.mean():.2f})")
+        ax.axvline(1 / 9, color="k", ls="--", lw=1, label="uniform map (1/9)")
+        ax.axvline(rand, color="k", ls=":", lw=1.2, label=f"random weights ({rand:.3f})")
+        empty = int((~np.isfinite(r)).sum())
+        ax.set_title(f"{name}" + (f" ({empty} of {len(r)} maps empty, not shown)" if empty else ""), fontsize=8)
+        ax.set(xlabel="share of Grad-CAM mass in the 32x32 window", xlim=(0, 0.8))
+        ax.legend(fontsize=7, frameon=False)
+    axes[0].set_ylabel("patches")
     save(fig, "centre_ratio_hist")
 
 
@@ -153,7 +157,7 @@ if __name__ == "__main__":
     ap.add_argument("--data", default=str(ROOT / "data" / "pcam"))
     ap.add_argument("--paper-dir", default=None)
     a = ap.parse_args()
-    y = ArraySplit(a.data, "test").y
+    y = np.load(Path(a.data) / "test_y.npy").astype(int).ravel()
     curves()
     roc(y)
     gradcam_examples()

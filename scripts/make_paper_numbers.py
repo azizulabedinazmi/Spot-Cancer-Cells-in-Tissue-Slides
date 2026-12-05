@@ -13,7 +13,6 @@ from pathlib import Path
 
 import numpy as np
 
-from cancerspot.data import ArraySplit
 from cancerspot.metrics import paired_bootstrap_auc_diff
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -99,7 +98,7 @@ if __name__ == "__main__":
     abl_rows = []
     ref = R / f"{MAIN}_seed0" / "preds_test_d4.npy"
     if ref.exists():
-        y = ArraySplit(a.data, "test").y
+        y = np.load(Path(a.data) / "test_y.npy").astype(int).ravel()
         p_ref = np.load(ref)
         for i, (name, label) in enumerate((("convnext_tiny_96_seed0", "no upscaling (96 px input)"),
                                            ("convnext_tiny_192_nohed_seed0", "no HED stain jitter"))):
@@ -202,6 +201,36 @@ if __name__ == "__main__":
                     d = s[k]
                     tex += macro(f"{pre}Diff{n}", f"{d['diff']:+.4f}") + macro(f"{pre}Diff{n}Lo", f"{d['ci'][0]:+.4f}")
                     tex += macro(f"{pre}Diff{n}Hi", f"{d['ci'][1]:+.4f}")
+
+    # --- extra analyses from the simulated review (scripts/review_analysis.py)
+    rv = load("review")
+    if rv:
+        o = rv["occlusion"]
+        for k in ("Cnx", "Eff"):
+            tex += macro(f"rv{k}Drop", f"{o[k]['drop']:.4f}") + macro(f"rv{k}DropLo", f"{o[k]['ci'][0]:.4f}")
+            tex += macro(f"rv{k}DropHi", f"{o[k]['ci'][1]:.4f}")
+            tex += macro(f"rv{k}Flip", pct(o[k]["flip_all"])) + macro(f"rv{k}FlipPos", pct(o[k]["flip_pos"]))
+            tex += macro(f"rv{k}NegToPos", pct(o[k]["neg_to_pos"]))
+        dd = o["diff_Cnx_minus_Eff"]
+        tex += macro("rvDropDiff", f"{dd['diff']:.4f}") + macro("rvDropDiffLo", f"{dd['ci'][0]:.4f}")
+        tex += macro("rvDropDiffHi", f"{dd['ci'][1]:.4f}")
+        g = rv["gradcam"]
+        for k in ("Cnx", "Eff"):
+            tex += macro(f"rv{k}Empty", str(g[k]["n_empty"])) + macro(f"rv{k}EmptyTN", str(g[k]["n_empty_tn"]))
+            tex += macro(f"rv{k}TPMinusRand", f"{g[k]['tp_minus_rand']:+.3f}")
+            tex += macro(f"rv{k}TPAboveRand", pct(g[k]["tp_above_rand"]))
+        pt = g["paired_tp"]
+        tex += macro("rvPairN", str(pt["n"])) + macro("rvPairCnx", f"{pt['cnx']:.3f}") + macro("rvPairEff", f"{pt['eff']:.3f}")
+        tex += macro("rvPairDiff", f"{pt['diff_Eff_minus_Cnx']:.3f}")
+        tex += macro("rvPairDiffLo", f"{pt['ci'][0]:.3f}") + macro("rvPairDiffHi", f"{pt['ci'][1]:.3f}")
+        for s, w in zip(SEEDS, ("Zero", "One", "Two")):
+            m = load(f"{MAIN}_seed{s}")
+            if m:
+                tex += macro(f"rvSeed{w}Auc", f4(m["test_d4"]["auc"]))
+                tex += macro(f"rvSeed{w}Lo", f4(m["test_d4"]["auc_ci"][0])) + macro(f"rvSeed{w}Hi", f4(m["test_d4"]["auc_ci"][1]))
+        t = rv["threshold"]["convnext_mean"]
+        tex += macro("rvThr", f"{t['t']:.2f}") + macro("rvValSensHalf", pct(t["val_sens_half"]))
+        tex += macro("rvSensVal", pct(t["sens_val"])) + macro("rvSpecVal", pct(t["spec_val"])) + macro("rvAccVal", pct(t["acc_val"]))
 
     (out / "numbers.tex").write_text(tex)
     print(tex)
