@@ -7,87 +7,90 @@
 <meta name="description" content="ConvNeXt and EfficientNet on 327,680 histology patches, checked with occlusion, Grad-CAM and the Kaggle leaderboard">
 <meta name="author" content="Azizul Abedin Azmi">
 <style>
-:root{--bg:#ffffff;--fg:#1e293b;--muted:#64748b;--line:#e2e8f0;--card:#f8fafc;--tint:#f0f7fc;--acc:#0369a1;--sky:#38bdf8;
---mag:#c026d3;--amb:#d97706;--navy:#0b1020;--code:#0f172a}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1020;--fg:#e2e8f0;--muted:#94a3b8;--line:#1e293b;--card:#111827;
---tint:#0f1b2d;--acc:#38bdf8;--code:#e2e8f0}}
+:root{--bg:#ffffff;--fg:#1b2633;--muted:#5b6b7d;--line:#c9d6e3;--tint:#f1f6fb;--acc:#0072b2;--sun:#e69f00;
+--keyt:#ffffff;--code:#1b2633;--codebg:#f1f6fb}
+@media (prefers-color-scheme:dark){:root{--bg:#10161f;--fg:#e3e9f0;--muted:#9aa9b9;--line:#2b3a4b;--tint:#16212e;
+--acc:#56b4e9;--code:#e3e9f0;--codebg:#16212e;--keyt:#10161f}}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.7 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.65 "STIX Two Text","Times New Roman",Times,"Nimbus Roman",serif;
 -webkit-font-smoothing:antialiased}
-h1,h2,h3,.sans,figcaption,nav,.kw,th,td,.findings,.hero{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
+nav,.btns,.top{font-family:"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif}
 a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
-.hero{background:radial-gradient(1200px 400px at 85% -10%,#1e3a8a55,transparent),var(--navy);color:#fff;padding:56px 20px 40px;position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--sky) 0 66%,var(--mag) 66% 88%,var(--amb) 88%)}
-.hero .in{max-width:1180px;margin:0 auto}
-.hero .tag{color:var(--sky);font-weight:700;letter-spacing:.12em;font-size:13px;text-transform:uppercase}
-.hero h1{font-size:clamp(28px,4.4vw,46px);line-height:1.15;margin:12px 0 14px;max-width:950px;letter-spacing:-.01em}
-.hero .sub{color:#bae6fd;font-size:clamp(16px,2vw,19px);max-width:820px;margin:0 0 22px}
-.hero .meta{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:15px;color:#cbd5e1}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;border:1px solid #334155;color:#fff;font-weight:600;font-size:14px}
-.btn.p{background:var(--sky);border-color:var(--sky);color:var(--navy)}.btn:hover{text-decoration:none;filter:brightness(1.1)}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px}
-nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:28px 0;font-size:14px}
-nav.toc b{display:block;color:var(--muted);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
-nav.toc a{display:block;color:var(--muted);padding:4px 0 4px 12px;border-left:2px solid var(--line);line-height:1.35}
-nav.toc a.l2{padding-left:24px;font-size:13px}nav.toc a.on{color:var(--acc);border-left-color:var(--acc);font-weight:600}
-main{padding:28px 0 80px;max-width:780px}
-h2{font-size:28px;line-height:1.25;margin:56px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--sky)}
-h3{font-size:21px;margin:36px 0 10px}
+.head{max-width:1060px;margin:0 auto;padding:30px 20px 6px}
+.bars{height:4px;background:var(--acc)}.bars+.bars{height:1.5px;background:var(--sun);margin:2px 0 0}
+.pre{display:flex;justify-content:space-between;font-variant:small-caps;letter-spacing:.04em;color:var(--muted);font-size:15px;margin:10px 0 0}
+.head h1{text-align:center;font-weight:700;font-size:clamp(26px,3.6vw,38px);line-height:1.2;margin:26px auto 10px;max-width:900px}
+.head .sub{text-align:center;font-style:italic;color:var(--muted);font-size:clamp(17px,2vw,20px);margin:0 auto 18px;max-width:800px}
+.who{text-align:center;margin:0}.who .aff{display:block;font-size:15px;color:var(--muted)}
+.idb{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#a6ce39;color:#fff;
+font:700 9px/1 system-ui,sans-serif;vertical-align:2px;margin-right:5px}
+.btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;margin:12px 0 6px;font-size:14.5px}
+.btns a{display:inline-flex;gap:6px;align-items:center}.btns a.pdf{padding:3px 12px;border:1px solid var(--acc);border-radius:4px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:44px}
+nav.toc{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:26px 0;font-size:13.5px}
+nav.toc b{display:block;color:var(--muted);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+nav.toc a{display:block;color:var(--muted);padding:3px 0 3px 12px;border-left:2px solid var(--line);line-height:1.35}
+nav.toc a.l2{padding-left:24px;font-size:12.5px}nav.toc a.on{color:var(--acc);border-left-color:var(--acc);font-weight:600}
+main{padding:14px 0 80px;max-width:760px}
+h2{font-size:24px;line-height:1.3;margin:46px 0 10px}
+h3{font-size:19.5px;margin:30px 0 8px}
+h2,h3{font-weight:700;color:var(--fg)}
 .num{color:var(--acc);margin-right:12px;font-variant-numeric:tabular-nums}
-.runin{font-family:"Segoe UI",system-ui,sans-serif;color:var(--acc)}
-.abstract{background:var(--tint);border-left:4px solid var(--acc);border-radius:6px;padding:6px 24px 14px;margin-top:8px}
-.abstract h2{border:0;margin:14px 0 4px;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
-.kw{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
-.kw span{font-size:13px;padding:3px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
-.findings{border:1px solid var(--sky);border-radius:10px;padding:4px 22px 10px;margin:22px 0;background:linear-gradient(180deg,#38bdf814,transparent)}
-.findings h2{border:0;font-size:18px;margin:14px 0 4px}.findings ul{padding-left:20px;font-size:16px}
-.findings li{margin:6px 0}
-ul{padding-left:22px}li{margin:6px 0}
-figure{margin:30px 0}figure.fig img{width:100%;height:auto;border-radius:8px;background:#fff;border:1px solid var(--line)}
-figcaption{font-size:14.5px;color:var(--muted);line-height:1.55;margin-top:10px}figure.tab figcaption{margin:0 0 10px}
+.runin{font-weight:700}
+.abstract{background:var(--tint);border-left:3px solid var(--acc);border-radius:2px;padding:12px 22px;margin:14px 0 6px;font-size:16.5px}
+.abstract p{margin:0}.abstract .lab{color:var(--acc)}
+.abstract .kw{margin-top:10px;font-size:14.5px}.abstract .kw b{color:var(--acc)}
+.keybox{border:1px solid color-mix(in srgb,var(--acc) 60%,transparent);border-radius:2px;margin:16px 0 22px;font-size:16.5px}
+.keybox .kt{background:var(--acc);color:var(--keyt);font-weight:700;font-size:15px;padding:4px 12px}
+.keybox ul{margin:8px 0;padding:0 14px 0 32px}.keybox li{margin:4px 0}
+ul,ol.list{padding-left:24px}li{margin:5px 0}
+figure{margin:26px 0}figure.fig img{width:100%;height:auto;background:#fff;border:1px solid var(--line)}
+figcaption{font-size:15px;line-height:1.5;margin-top:8px}figure.tab figcaption{margin:0 0 8px}
 .fl{font-weight:700;color:var(--acc)}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
-table{border-collapse:collapse;width:100%;font-size:14.5px;font-variant-numeric:tabular-nums}
-th{background:var(--card);text-align:left;font-weight:600}th,td{padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
-td:not(:first-child),th:not(:first-child){text-align:right}tr:last-child td{border-bottom:0}tbody tr:hover{background:var(--tint)}
-.eq{position:relative;overflow-x:auto;margin:18px 0;padding:6px 48px 6px 0}.eqn{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px}
-code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);padding:1px 5px;border-radius:4px;color:var(--code);word-break:break-word}
+.tablewrap{overflow-x:auto;border-top:1.5px solid var(--fg);border-bottom:1.5px solid var(--fg)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;border-bottom:1px solid var(--fg)}th,td{padding:5px 10px;white-space:nowrap}
+td:not(:first-child),th:not(:first-child){text-align:right}tbody tr:nth-child(even){background:var(--tint)}
+.eq{position:relative;overflow-x:auto;margin:16px 0;padding:6px 48px 6px 0}.eqn{position:absolute;right:0;top:50%;transform:translateY(-50%);color:var(--muted)}
+code{font:14px/1.4 ui-monospace,Consolas,monospace;background:var(--codebg);padding:1px 4px;border-radius:3px;color:var(--code);word-break:break-word}
 .cite{white-space:nowrap}
-ol.refs{font-size:15px;line-height:1.55;list-style:none;padding:0;counter-reset:r}
-ol.refs li{position:relative;padding-left:44px;margin:0 0 9px;overflow-wrap:anywhere;counter-increment:r}
-ol.refs li:before{content:"[" counter(r) "]";position:absolute;left:0;width:36px;text-align:right;color:var(--acc);font-weight:600}
-.rt{font-weight:600}
-footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:26px 20px 50px;text-align:center}
-.top{position:fixed;right:18px;bottom:18px;width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;
-display:grid;place-items:center;font:700 20px/1 system-ui;opacity:0;pointer-events:none;transition:opacity .2s}
+ol.refs{font-size:15px;line-height:1.5;list-style:none;padding:0;counter-reset:r}
+ol.refs li{position:relative;padding-left:40px;margin:0 0 8px;overflow-wrap:anywhere;counter-increment:r}
+ol.refs li:before{content:"[" counter(r) "]";position:absolute;left:0;width:32px;text-align:right;color:var(--acc)}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:22px 20px 46px;text-align:center}
+.top{position:fixed;right:18px;bottom:18px;width:42px;height:42px;border-radius:50%;background:var(--acc);color:#fff;
+display:grid;place-items:center;font:700 19px/1 system-ui;opacity:0;pointer-events:none;transition:opacity .2s}
 .top.show{opacity:.9;pointer-events:auto}
 .wrap>*{min-width:0}
-@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}nav.toc{position:static;max-height:none;padding:18px 0 0}
-nav.toc details{border:1px solid var(--line);border-radius:8px;padding:10px 14px}nav.toc summary{cursor:pointer;font-weight:600}}
+@media (max-width:980px){.wrap{grid-template-columns:minmax(0,1fr);gap:0}nav.toc{position:static;max-height:none;padding:14px 0 0}
+nav.toc details{border:1px solid var(--line);border-radius:4px;padding:10px 14px}nav.toc summary{cursor:pointer;font-weight:600}}
 @media (min-width:981px){nav.toc summary{display:none}nav.toc details>div{display:block}}
-@media (max-width:600px){body{font-size:16px}h2{font-size:23px;margin-top:44px}h3{font-size:19px}.hero{padding:40px 18px 30px}
-.wrap{padding:0 16px}.abstract{padding:4px 16px 10px}.findings{padding:4px 16px 8px}}
-@media print{nav.toc,.top,.hero .btn{display:none}.wrap{display:block}.hero{background:#0b1020;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media (max-width:600px){body{font-size:17px}h2{font-size:21px;margin-top:38px}h3{font-size:18px}.head{padding:22px 16px 4px}
+.wrap{padding:0 16px}.abstract{padding:10px 14px}.pre{font-size:13px}}
+@media print{nav.toc,.top,.btns{display:none}.wrap{display:block}}
 </style>
 <script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},chtml:{scale:0.95}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 </head>
 <body>
-<header class="hero"><div class="in">
-<div class="tag">Preprint &middot; PatchCamelyon &middot; explainability</div>
+<header class="head">
+<div class="bars"></div><div class="bars"></div>
+<div class="pre"><span>Preprint | cs.CV</span><span>December 2026</span></div>
 <h1>Where Does the Model Look? On PatchCamelyon, Tissue Outside the Label Window Is Enough to Predict the Label</h1>
 <p class="sub">ConvNeXt and EfficientNet on 327,680 histology patches, checked with occlusion, Grad-CAM and the Kaggle leaderboard</p>
-<div class="meta">
-<a href="https://orcid.org/0009-0003-5269-6900" style="color:#fff;font-weight:600">Azizul Abedin Azmi</a>
-<span>Independent Researcher, Dhaka, Bangladesh</span>
-<a class="btn p" href="cancerspot_paper.pdf">PDF</a>
-<a class="btn" href="https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides">Code</a>
-<a class="btn" href="https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides/tree/main/notebooks">Notebooks</a>
-</div></div></header>
+<p class="who"><a href="https://orcid.org/0009-0003-5269-6900"><span class="idb">iD</span>Azizul Abedin Azmi</a>
+<span class="aff">Independent Researcher, Dhaka, Bangladesh</span></p>
+<div class="btns">
+<a class="pdf" href="cancerspot_paper.pdf">PDF</a>
+<a href="https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides">Code on GitHub</a>
+<a href="https://www.kaggle.com/code/azizulabedinazmi/cancerspot-t4x2">Kaggle notebook</a>
+<a href="https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides/tree/main/notebooks">Notebooks</a>
+</div>
+</header>
 <div class="wrap">
 <nav class="toc"><details open><summary>Contents</summary><div><b>Contents</b><a class="l1" href="#s-introduction">1 Introduction</a><a class="l1" href="#s-related-work">2 Related Work</a><a class="l1" href="#s-method">3 Method</a><a class="l2" href="#s-3-1">3.1 Task</a><a class="l2" href="#s-3-2">3.2 Model and training</a><a class="l2" href="#s-3-3">3.3 GPU augmentation</a><a class="l2" href="#s-3-4">3.4 Test-time augmentation and ensembling</a><a class="l2" href="#s-3-5">3.5 Where does the model look? Two probes</a><a class="l1" href="#s-experimental-setup">4 Experimental Setup</a><a class="l1" href="#s-results">5 Results</a><a class="l2" href="#s-5-1">5.1 Benchmark</a><a class="l2" href="#s-5-2">5.2 Ablations</a><a class="l2" href="#s-5-3">5.3 Where does the model look?</a><a class="l2" href="#s-5-4">5.4 Kaggle leaderboard</a><a class="l1" href="#s-discussion">6 Discussion</a><a class="l1" href="#s-limitations">7 Limitations</a><a class="l1" href="#s-conclusion">8 Conclusion</a><a class="l1" href="#s-ai-use-disclosure">AI-Use Disclosure</a><a class="l1" href="#s-code-and-data-availability">Code and Data Availability</a><a class="l1" href="#s-acknowledgments">Acknowledgments</a><a class="l1" href="#s-references">References</a><a class="l1" href="#s-reproducibility-details">A Reproducibility details</a></div></details></nav>
 <main>
-<section class="abstract" id="abstract"><h2>Abstract</h2><p>
+<section class="abstract" id="abstract"><p><b class="lab">Abstract.</b> 
 PatchCamelyon (PCam) is a benchmark of 327,680 lymph-node histology patches of 96\(\times\)96 pixels in which a
 patch is labelled tumour only if its central 32\(\times\)32 window contains tumour. This rule tells us where the
 evidence for a label must be, which lets us test whether a classifier actually uses it. We fine-tune
@@ -108,16 +111,7 @@ that the decision depends on the centre. We also show that the Kaggle competitio
 plus test. On its PCam-test part, which no selection step saw, our PCam pipeline beats our Kaggle pipeline by
 +0.0073 AUC; the two pipelines differ in more than the selection split. Code, configurations, run
 logs, predictions and both notebooks are released.
-</p></section>
-<p class="kw"><span>computational pathology</span><span>PatchCamelyon</span><span>transfer learning</span><span>Grad-CAM</span><span>occlusion</span><span>explainability</span></p>
-<aside class="findings"><h2>Key findings</h2>
-<ul>
-	<li><strong>Accuracy.</strong> ConvNeXt-Tiny: test AUC 0.9734 \(\pm\) 0.0036 over 3 seeds; four-model ensemble 0.9770.
-	<li><strong>The surround is enough.</strong> Hiding the label window: AUC 0.9727 \(\rightarrow\) 0.9567. Showing only the window: 0.8310.
-	<li><strong>Grad-CAM and occlusion disagree.</strong> The model with more centre-focused maps (0.187 vs 0.135 of the mass) loses less AUC when the centre is hidden (one seed each).
-	<li><strong>Kaggle.</strong> Competition test = PCam validation + test. On the part no selection step saw, our PCam pipeline beats our Kaggle pipeline by +0.0073 AUC; final private AUC 0.9785.
-</ul>
-<p></aside></p>
+</p><p class="kw"><b>Keywords:</b> computational pathology; PatchCamelyon; transfer learning; Grad-CAM; occlusion; explainability</p></section>
 <h2 id="s-introduction"><span class="num">1</span>Introduction</h2>
 Lymph-node status is one of the strongest prognostic factors in breast cancer, and finding small metastases in
 whole-slide images is slow, repetitive work. In the Camelyon16 challenge the best algorithm detected nodal
@@ -133,7 +127,7 @@ depend on the trained weights [<a class="cite" href="#ref-adebayo2018sanity">6</
 <em>testable</em>: by construction the label depends only on the central 32\(\times\)32 pixels. We use it to compare
 what Grad-CAM says with what the model actually needs.</p>
 <p><strong class="runin">Contributions.</strong> 
-<ul>
+<ol class="list">
 	<li>A compact, reproducible transfer-learning recipe for PCam that runs on a consumer laptop GPU
 	(RTX 4060, 8&#8239;GB) and on free Kaggle T4 GPUs, reported over three seeds with bootstrap intervals on the
 	official test split, with ablations of input upscaling, HED stain jitter and dihedral test-time
@@ -151,7 +145,7 @@ what Grad-CAM says with what the model actually needs.</p>
 	+0.0073 AUC above our Kaggle pipeline (random holdout), a comparison of whole pipelines.
 	<li>Open code, configurations, per-run logs (seed, commit, hardware), test predictions and two notebooks,
 	one for a local GPU and one for Kaggle T4\(\times\)2, from which every number in this paper is generated.
-</ul></p>
+</ol></p>
 <h2 id="s-related-work"><span class="num">2</span>Related Work</h2>
 <strong class="runin">Metastasis detection and PCam.</strong>  Camelyon16 [<a class="cite" href="#ref-bejnordi2017camelyon">1</a>] evaluated algorithms on
 sentinel lymph-node whole-slide images from two Dutch centres, 270 for training and 129 for testing; the
@@ -275,6 +269,14 @@ against the seed spread, not against these intervals alone.</p>
 eight-view evaluation of validation and test. The Kaggle notebook trains two models at the same time, one per
 T4 GPU; it was launched before the pilot finished and uses the 6-epoch schedule.</p>
 <h2 id="s-results"><span class="num">5</span>Results</h2>
+<aside class="keybox"><div class="kt">Key findings</div>
+<ul>
+	<li><strong>Accuracy.</strong> ConvNeXt-Tiny: test AUC 0.9734 \(\pm\) 0.0036 over 3 seeds; four-model ensemble 0.9770.
+	<li><strong>The surround is enough.</strong> Hiding the label window: AUC 0.9727 \(\rightarrow\) 0.9567. Showing only the window: 0.8310.
+	<li><strong>Grad-CAM and occlusion disagree.</strong> The model with more centre-focused maps (0.187 vs 0.135 of the mass) loses less AUC when the centre is hidden (one seed each).
+	<li><strong>Kaggle.</strong> Competition test = PCam validation + test. On the part no selection step saw, our PCam pipeline beats our Kaggle pipeline by +0.0073 AUC; final private AUC 0.9785.
+</ul>
+</aside>
 <h3 id="s-5-1"><span class="num">5.1</span>Benchmark</h3>
 <figure class="tab" id="tab:main"><figcaption><span class="fl">Table 1.</span> PCam test results. AUC with and without eight-view D4 test-time augmentation; accuracy and NLL
 	with TTA. The ConvNeXt-T row is the mean over three seeds (\(\pm\) s.d. of AUC). For reference, the PCam
@@ -310,6 +312,9 @@ on the validation split the model without jitter is worse. Both differences are 
 between seeds of the same configuration (0.0070), so we do not claim that either choice matters at
 this scale; this agrees with participants who saw no gain from stain normalisation in the competition
 [<a class="cite" href="#ref-chen2019writeup">11</a>].
+<figure class="tab" id="tab:kaggle"><figcaption><span class="fl">Table 3.</span> Late submissions to the Kaggle competition (AUC). Kaggle models were trained on the competition
+	data and selected on a random holdout; PCam models were trained on PCam train and selected on PCam
+	validation. The six-model ensemble was fixed as the final submission before it was scored.</figcaption><div class="tablewrap"><table><thead><tr><th>Submission</th><th>Private</th><th>Public</th></tr></thead><tbody><tr><td>Kaggle-trained ConvNeXt-T 192 px</td><td>0.9690</td><td>0.9706</td></tr><tr><td>Kaggle-trained EfficientNet-B2 192 px</td><td>0.9655</td><td>0.9690</td></tr><tr><td>Kaggle-trained ensemble (2 models)</td><td>0.9715</td><td>0.9727</td></tr><tr><td>PCam-trained ensemble (3 \(\times\) ConvNeXt-T + EfficientNet-B2)</td><td>0.9788</td><td>0.9773</td></tr><tr><td>All six models (final)</td><td>0.9785</td><td>0.9769</td></tr></tbody></table></div></figure>
 <h3 id="s-5-3"><span class="num">5.3</span>Where does the model look?</h3>
 <figure class="fig" id="fig:occ"><a href="../figures/occlusion.png"><img src="../figures/occlusion.png" loading="lazy" alt="Occlusion on the PCam test split (seed 0, D4 TTA, 95% patch bootstrap intervals). The masked
 	region is filled with the patch&#x27;s mean colour. Hiding the label-d"></a><figcaption><span class="fl">Figure 3.</span> Occlusion on the PCam test split (seed 0, D4 TTA, 95% patch bootstrap intervals). The masked
@@ -360,9 +365,6 @@ did not have these patches reviewed by a pathologist and do not claim what tissu
 	architecture with random weights. EfficientNet-B2 maps that are zero everywhere (mostly true negatives) have
 	no \(\rho_C\) and are not shown.</figcaption></figure>
 <h3 id="s-5-4"><span class="num">5.4</span>Kaggle leaderboard</h3>
-<figure class="tab" id="tab:kaggle"><figcaption><span class="fl">Table 3.</span> Late submissions to the Kaggle competition (AUC). Kaggle models were trained on the competition
-	data and selected on a random holdout; PCam models were trained on PCam train and selected on PCam
-	validation. The six-model ensemble was fixed as the final submission before it was scored.</figcaption><div class="tablewrap"><table><thead><tr><th>Submission</th><th>Private</th><th>Public</th></tr></thead><tbody><tr><td>Kaggle-trained ConvNeXt-T 192 px</td><td>0.9690</td><td>0.9706</td></tr><tr><td>Kaggle-trained EfficientNet-B2 192 px</td><td>0.9655</td><td>0.9690</td></tr><tr><td>Kaggle-trained ensemble (2 models)</td><td>0.9715</td><td>0.9727</td></tr><tr><td>PCam-trained ensemble (3 \(\times\) ConvNeXt-T + EfficientNet-B2)</td><td>0.9788</td><td>0.9773</td></tr><tr><td>All six models (final)</td><td>0.9785</td><td>0.9769</td></tr></tbody></table></div></figure>
 <a class="xref" href="#tab:kaggle">Table 3</a> lists our late submissions. On the competition data, the random holdout kept improving until
 the last of six epochs (holdout AUC above 0.997), unlike PCam's slide-disjoint validation, which peaked after
 one or two epochs. A holdout that shares slides with training can reward memorising slide appearance, though
@@ -409,23 +411,21 @@ epochs over-fitted, so short schedules with EMA weights were both faster and bet
 spread (0.0070 AUC) is larger than the ablation effects we measured, so single-seed ablations on PCam
 should be read with care, and ensembling seeds is a reliable way to gain accuracy.</p>
 <h2 id="s-limitations"><span class="num">7</span>Limitations</h2>
-<ul>
-	<li>All results are patch-level. We do not aggregate to slides or patients, and the bootstrap intervals
-	ignore within-slide correlation and duplicate test images; seed-to-seed differences exceed them.
-	<li>PCam comes from two Dutch centres in Camelyon16; we do not test other scanners, stains or organs.
-	<li>The ablations use a single seed; their intervals reflect test sampling, not training variance.
-	<li>Occlusion measures sufficiency, not use. The whole-patch mean fill leaks a little information about
-	the hidden region and shifts the input distribution; we did not try other fills (visible-pixel mean, blur,
-	inpainting), an equal-area off-centre control, swapping in a centre from a patch of the other class, or
-	retraining with masked inputs.
-	<li>The occlusion and Grad-CAM analyses use one seed per architecture and two architectures. Grad-CAM is
-	coarse (\(6\times6\) feature map), computed without TTA, and is one saliency method among many; the
-	centre-mass ratio is a localisation measure, not a faithfulness metric such as deletion curves.
-	<li>The Kaggle comparison is between whole pipelines that differ in selection split, schedule, training
-	data, ensemble size and seeds. Late submissions are not ranked, and because the competition
-	test labels are public through PCam, leaderboard scores are only meaningful for models that never saw them.
-	<li>This is a research benchmark, not a medical device, and has not been evaluated by pathologists.
-</ul>
+<strong class="runin">Patch level only.</strong>  All results are patch-level. We do not aggregate to slides or patients, and the bootstrap intervals
+ignore within-slide correlation and duplicate test images; seed-to-seed differences exceed them.
+<p><strong class="runin">Two centres.</strong>  PCam comes from two Dutch centres in Camelyon16; we do not test other scanners, stains or organs.</p>
+<p><strong class="runin">Single-seed ablations.</strong>  The ablations use a single seed; their intervals reflect test sampling, not training variance.</p>
+<p><strong class="runin">What occlusion measures.</strong>  Occlusion measures sufficiency, not use. The whole-patch mean fill leaks a little information about
+the hidden region and shifts the input distribution; we did not try other fills (visible-pixel mean, blur,
+inpainting), an equal-area off-centre control, swapping in a centre from a patch of the other class, or
+retraining with masked inputs.</p>
+<p><strong class="runin">Scope of the Grad-CAM comparison.</strong>  The occlusion and Grad-CAM analyses use one seed per architecture and two architectures. Grad-CAM is
+coarse (\(6\times6\) feature map), computed without TTA, and is one saliency method among many; the
+centre-mass ratio is a localisation measure, not a faithfulness metric such as deletion curves.</p>
+<p><strong class="runin">Kaggle comparison.</strong>  The Kaggle comparison is between whole pipelines that differ in selection split, schedule, training
+data, ensemble size and seeds. Late submissions are not ranked, and because the competition
+test labels are public through PCam, leaderboard scores are only meaningful for models that never saw them.</p>
+<p><strong class="runin">Not a medical device.</strong>  This is a research benchmark, not a medical device, and has not been evaluated by pathologists.</p>
 <h2 id="s-conclusion"><span class="num">8</span>Conclusion</h2>
 Fine-tuned ImageNet backbones with GPU-side augmentation reach a PCam test AUC of 0.9734 on a single
 laptop GPU, and a small ensemble reaches 0.9770. Because the PCam label is defined by the patch
