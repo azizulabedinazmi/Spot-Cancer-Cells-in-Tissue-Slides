@@ -29,14 +29,16 @@ window and run the model-randomisation sanity check. Every number below is gener
 
 - ConvNeXt-T reaches **0.9734 +/- 0.0036** test AUC over 3 seeds (8-view TTA); a 4-model ensemble reaches **0.9770**.
 - Hiding the label window costs ConvNeXt-T only 0.016 AUC (0.9727 to 0.9567); showing *only* the window drops
-  it to 0.8310. The models read the centre label mostly from the surrounding tissue.
-- Grad-CAM does not show this consistently: EfficientNet-B2 maps look more centre-focused than ConvNeXt maps,
-  yet EfficientNet depends on the centre even less. Both pass the randomisation check. Check heat maps with an
-  intervention, not by eye.
+  it to 0.8310. The surrounding tissue is enough to predict the centre label almost as well as the full
+  patch (sufficiency; the probe cannot say how much the model uses the centre when it is visible).
+- Grad-CAM and occlusion disagree: on the same true positives EfficientNet-B2 maps put 0.187 of their mass in
+  the window against 0.135 for ConvNeXt, yet hiding the window costs EfficientNet less AUC (0.0060 vs 0.0161).
+  One seed per model, so treat the ordering as suggestive. Check heat maps with an intervention, not by eye.
 - The Kaggle competition test set is PCam validation + PCam test (exact hashes: 28,108 + 29,350 images). On
-  the PCam-test part (the private leaderboard), models selected on slide-disjoint validation beat models
-  selected on a random holdout by +0.0073 AUC. Final pre-committed late submission: **0.9785 private /
-  0.9769 public**.
+  the PCam-test part (the private leaderboard), our PCam pipeline beats our Kaggle pipeline by +0.0073 AUC;
+  the pipelines differ in selection split, schedule, data and ensemble size. Final pre-committed late
+  submission: **0.9785 private / 0.9769 public**.
+- A simulated five-reviewer critique of the paper and the revisions it led to are in [`docs/review/`](docs/review/).
 
 <p align="center">
   <img src="assets/results.svg" width="100%" alt="Animated bar chart: PCam test AUC of each model with eight-view test-time augmentation, and ConvNeXt-T test AUC with the label window hidden or shown alone"/>
@@ -184,14 +186,15 @@ one seed; Grad-CAM is coarse (6x6 feature map). This is a research benchmark, no
   <a href="paper/index.html"><img src="assets/badges/paper_web.svg" alt="Paper web version"/></a>
 </p>
 
-*Where Does the Model Look? Transfer-Learned Metastasis Detection on PatchCamelyon Relies on Context Outside
-the Label Window.* The paper lives in this repository: [`paper/main.tex`](paper/main.tex) (LaTeX source,
+*Where Does the Model Look? On PatchCamelyon, Tissue Outside the Label Window Is Enough to Predict the
+Label.* The paper lives in this repository: [`paper/main.tex`](paper/main.tex) (LaTeX source,
 style in `paper/cancerspot.sty`), [`paper/cancerspot_paper.pdf`](paper/cancerspot_paper.pdf) (two-column PDF)
 and [`paper/index.html`](paper/index.html) (responsive web version with light and dark mode, built from the
 same source by `paper/build_html.py`). Every number in both comes from `results/generated/numbers.tex`.
 References were checked one by one: [`paper/references_check.md`](paper/references_check.md).
 
 ```powershell
+.venv\Scripts\python scripts/review_analysis.py
 .venv\Scripts\python scripts/make_paper_numbers.py --paper-dir paper
 .venv\Scripts\python scripts/make_figures.py --paper-dir paper/figures
 cd paper; latexmk -pdf main.tex; cd ..
@@ -207,7 +210,7 @@ Paper (works with any BibTeX style):
 ```bibtex
 @misc{azmi2026wherelook,
   author       = {Azmi, Azizul Abedin},
-  title        = {Where Does the Model Look? Transfer-Learned Metastasis Detection on {PatchCamelyon} Relies on Context Outside the Label Window},
+  title        = {Where Does the Model Look? On {PatchCamelyon}, Tissue Outside the Label Window Is Enough to Predict the Label},
   year         = {2026},
   howpublished = {\url{https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides}},
   note         = {Preprint. Author ORCID: 0009-0003-5269-6900},

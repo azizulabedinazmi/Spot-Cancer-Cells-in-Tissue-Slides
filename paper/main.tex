@@ -21,7 +21,7 @@
 \IfFileExists{generated/numbers.tex}{\input{generated/numbers.tex}}{}
 \newcommand{\res}[1]{\ifcsname #1\endcsname\csname #1\endcsname\else\textbf{\textcolor{red}{[#1]}}\fi}
 
-\title{Where Does the Model Look? Transfer-Learned Metastasis Detection on PatchCamelyon Relies on Context Outside the Label Window}
+\title{Where Does the Model Look? On PatchCamelyon, Tissue Outside the Label Window Is Enough to Predict the Label}
 
 \author{\href{https://orcid.org/0009-0003-5269-6900}{\includegraphics[scale=0.06]{orcid.pdf}\hspace{1mm}Azizul Abedin Azmi} \\
 	Independent Researcher \\
@@ -35,7 +35,7 @@
 \renewcommand{\csrepo}{\href{https://github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides}{github.com/azizulabedinazmi/Spot-Cancer-Cells-in-Tissue-Slides}}
 
 \hypersetup{
-pdftitle={Where Does the Model Look? Transfer-Learned Metastasis Detection on PatchCamelyon Relies on Context Outside the Label Window},
+pdftitle={Where Does the Model Look? On PatchCamelyon, Tissue Outside the Label Window Is Enough to Predict the Label},
 pdfauthor={Azizul Abedin Azmi},
 pdfkeywords={computational pathology, PatchCamelyon, transfer learning, Grad-CAM, occlusion, explainability},
 }
@@ -54,14 +54,17 @@ $\pm$ \res{mainAucTTAStd} over \res{mainSeeds} seeds with eight-view test-time a
 ensemble reaches \res{ensEnsBAuc}. We then ask where the models look. When the label window is replaced by
 the patch's mean colour, test AUC only falls to \res{occCnxNoCentre} (ConvNeXt) and \res{occEffNoCentre}
 (EfficientNet); when only the window is shown, it falls to \res{occCnxCentreOnly} and \res{occEffCentreOnly}.
-The models therefore predict the centre label mostly from surrounding tissue. Grad-CAM does not reveal this
-consistently: ConvNeXt maps put \res{camCnxTP} of their mass in the window, close to the 0.111 of a uniform
-map, while EfficientNet maps put \res{camEffTP} there, although EfficientNet loses even less AUC than ConvNeXt
-when the window is hidden. Both pass the model-randomisation sanity check. Heat maps that look centre-focused are therefore
-not evidence that the decision depends on the centre, and should be checked against interventions such as
-occlusion. We also show that the Kaggle competition test set is PCam validation plus test, and that on its
-PCam-test part, untouched by any of our selection steps, models selected on slide-disjoint validation beat
-models selected on a random holdout by \res{subDiffEns} AUC. Code, configurations, run logs, predictions and both notebooks are released.
+The tissue around the window is therefore enough to predict the centre label almost as well as the full
+patch. This shows sufficiency, not reliance: because tumour is spatially contiguous, our probe cannot tell how
+much the models use the centre when it is visible. Grad-CAM gives a different picture for the two
+architectures: on the same true positives, EfficientNet maps put \res{rvPairEff} of their mass in the window
+and ConvNeXt maps \res{rvPairCnx} (uniform: 0.111), yet hiding the window costs EfficientNet less AUC
+(\res{rvEffDrop} against \res{rvCnxDrop}). In this single-seed comparison, the more centre-focused maps
+belong to the model that needs the centre less, so a centre-focused heat map should not be read as evidence
+that the decision depends on the centre. We also show that the Kaggle competition test set is PCam validation
+plus test. On its PCam-test part, which no selection step saw, our PCam pipeline beats our Kaggle pipeline by
+\res{subDiffEns} AUC; the two pipelines differ in more than the selection split. Code, configurations, run
+logs, predictions and both notebooks are released.
 \end{csabstract}
 
 \keywords{computational pathology \and PatchCamelyon \and transfer learning \and Grad-CAM \and occlusion \and explainability}
@@ -71,9 +74,9 @@ models selected on a random holdout by \res{subDiffEns} AUC. Code, configuration
 \begin{multicols}{2}
 \begin{itemize}\setlength\itemsep{1pt}
 	\item \textbf{Accuracy.} ConvNeXt-Tiny: test AUC \res{mainAucTTA} $\pm$ \res{mainAucTTAStd} over \res{mainSeeds} seeds; four-model ensemble \res{ensEnsBAuc}.
-	\item \textbf{Context, not centre.} Hiding the label window: AUC \res{occCnxFull} $\rightarrow$ \res{occCnxNoCentre}. Showing only the window: \res{occCnxCentreOnly}.
-	\item \textbf{Grad-CAM can mislead.} The architecture with more centre-focused maps (\res{camEffTP} vs \res{camCnxTP} of the mass) depends on the centre less.
-	\item \textbf{Kaggle.} Competition test = PCam validation + test. Slide-disjoint selection wins by \res{subDiffEns} AUC on the part no selection step saw; final private AUC \res{kaggleAllSixPrivate}.
+	\item \textbf{The surround is enough.} Hiding the label window: AUC \res{occCnxFull} $\rightarrow$ \res{occCnxNoCentre}. Showing only the window: \res{occCnxCentreOnly}.
+	\item \textbf{Grad-CAM and occlusion disagree.} The model with more centre-focused maps (\res{rvPairEff} vs \res{rvPairCnx} of the mass) loses less AUC when the centre is hidden (one seed each).
+	\item \textbf{Kaggle.} Competition test = PCam validation + test. On the part no selection step saw, our PCam pipeline beats our Kaggle pipeline by \res{subDiffEns} AUC; final private AUC \res{kaggleAllSixPrivate}.
 \end{itemize}
 \end{multicols}
 \end{csfindings}
@@ -82,8 +85,9 @@ models selected on a random holdout by \res{subDiffEns} AUC. Code, configuration
 %==========================================================================================
 \section{Introduction}
 Lymph-node status is one of the strongest prognostic factors in breast cancer, and finding small metastases in
-whole-slide images is slow, repetitive work. The Camelyon16 challenge showed that deep networks can match
-pathologists on this task under time constraints \citep{bejnordi2017camelyon}, and patch classifiers are the
+whole-slide images is slow, repetitive work. In the Camelyon16 challenge the best algorithm detected nodal
+metastases better than a panel of 11 pathologists working under a time constraint that simulated routine
+workflow \citep{bejnordi2017camelyon}, and patch classifiers are the
 building block of most such systems \citep{liu2017gigapixel}. PatchCamelyon (PCam) \citep{veeling2018rotation}
 turns Camelyon16 into a patch benchmark that fits on one GPU, and the Kaggle Histopathologic Cancer Detection
 competition \citep{kaggle2019hcd} made it widely known.
@@ -101,30 +105,33 @@ what Grad-CAM says with what the model actually needs.
 	(RTX 4060, 8\,GB) and on free Kaggle T4 GPUs, reported over three seeds with bootstrap intervals on the
 	official test split, with ablations of input upscaling, HED stain jitter and dihedral test-time
 	augmentation (TTA).
-	\item An occlusion test built on the PCam label rule, showing that both architectures predict the centre
-	label largely from tissue outside the label window.
-	\item A comparison of Grad-CAM with that test: the share of Grad-CAM mass in the label window differs by a
-	factor of about 1.4 between two architectures, and the one with the more centre-focused maps depends on
-	the window less, so a centre-focused heat map is not evidence of centre-based reasoning. Both pass the model-randomisation check.
+	\item An occlusion test built on the PCam label rule, showing that for both architectures the tissue
+	outside the label window is enough to predict the centre label almost as well as the full patch.
+	\item A comparison of Grad-CAM with that test for two architectures (one seed each): on the same true
+	positives the share of Grad-CAM mass in the label window differs by a factor of about 1.4, and the model
+	with the more centre-focused maps loses less AUC when the window is hidden. This is an existence result
+	for one saliency method, not a general ranking, but it shows that a centre-focused heat map is not
+	evidence that the decision depends on the centre. Both models pass the model-randomisation check.
 	\item A note on the Kaggle competition: by exact image hashes its test set is PCam validation plus PCam
-	test, and its public and private scores match those two parts. A random holdout that shares slides with
-	training selects over-fitted checkpoints; on the competition images that come from PCam test, which no
-	selection step saw, models selected on PCam's slide-disjoint validation split score
-	\res{subDiffEns} AUC higher.
+	test, and its public and private scores match those two parts, so the private score is a clean test for
+	any model selected without PCam test. On that part our PCam pipeline (slide-disjoint selection) scores
+	\res{subDiffEns} AUC above our Kaggle pipeline (random holdout), a comparison of whole pipelines.
 	\item Open code, configurations, per-run logs (seed, commit, hardware), test predictions and two notebooks,
 	one for a local GPU and one for Kaggle T4$\times$2, from which every number in this paper is generated.
 \end{itemize}
 
 %==========================================================================================
 \section{Related Work}
-\paragraph{Metastasis detection and PCam.} Camelyon16 \citep{bejnordi2017camelyon} released 400 annotated
-whole-slide images of sentinel lymph nodes. \citet{liu2017gigapixel} showed that patch-level Inception models
+\paragraph{Metastasis detection and PCam.} Camelyon16 \citep{bejnordi2017camelyon} evaluated algorithms on
+sentinel lymph-node whole-slide images from two Dutch centres, 270 for training and 129 for testing; the
+slides were later released with the CAMELYON dataset \citep{litjens2018camelyon}. \citet{liu2017gigapixel} showed that patch-level Inception models
 with heavy augmentation localise tumours at the slide level. \citet{veeling2018rotation} introduced PCam and
 rotation-equivariant (P4M) DenseNets; the PCam repository lists their result as 89.8\% accuracy and 0.963 AUC.
 Residual \citep{he2016resnet} and densely connected \citep{huang2017densenet} networks were common backbones in
-the competition. Pathology foundation models pretrained on large slide collections are now evaluated on PCam
-as one task among many \citep{chen2024uni}; we do not compare against them because their pretraining data and
-protocols differ from the ImageNet transfer setting we study.
+the competition. Pathology foundation models pretrained on large slide collections \citep{chen2024uni} are now
+evaluated across many tasks. We do not compare against them because their pretraining data and protocols
+differ from the ImageNet transfer setting we study, so our occlusion and Grad-CAM findings are about
+ImageNet-pretrained CNNs and may not carry over to such encoders.
 
 \paragraph{The Kaggle competition.} The competition data page states that it keeps the PCam data and splits
 but removes the duplicate images that PCam's probabilistic sampling produced; submissions are scored by the
@@ -144,7 +151,17 @@ equivariant layers of \citet{veeling2018rotation}.
 produce class-specific heat maps from the last convolutional feature map. \citet{adebayo2018sanity} proposed
 sanity checks; under the model-randomisation test, an explanation that barely changes when the weights are
 replaced by random ones cannot be explaining what the model learned. Passing that test is necessary but, as
-our results show, not sufficient for an explanation to reflect what the decision depends on.
+our results show, not sufficient for an explanation to reflect what the decision depends on. Occluding image
+regions to see how the output changes goes back to \citet{zeiler2014visualizing}; region-perturbation,
+deletion and insertion curves score a saliency map by removing the pixels it ranks highest
+\citep{samek2017evaluating,petsiuk2018rise}, and ROAR and ROAD address the distribution shift and the
+information leakage that such removal causes \citep{hooker2019benchmark,rong2022road}. These methods measure
+\emph{faithfulness}, whether the highlighted pixels drive the output, as opposed to \emph{plausibility},
+whether the map looks right to a person \citep{jacovi2020faithfulness}. Our centre-mass ratio is a
+localisation measure, closer to plausibility; our occlusion test asks a coarser faithfulness question with a
+region fixed in advance by the label rule. A model that predicts the label from correlated context rather than
+from the region that defines it is an instance of what \citet{geirhos2020shortcut} call shortcut learning,
+although here the context is itself medically meaningful.
 
 %==========================================================================================
 \section{Method}
@@ -169,7 +186,8 @@ for EfficientNet-B2. After each epoch the EMA weights are scored on the PCam val
 with the best validation AUC is kept; the test split is used once, at the end. A 6-epoch pilot run reached its
 best validation AUC at epoch \res{pilotBestEpoch} and then over-fitted (training loss kept falling while
 validation AUC dropped from \res{pilotValBest} to \res{pilotValLast}), so every reported model trains for 3
-epochs. This choice used validation data only.
+epochs. This choice used validation data only. The pilot was also scored on the test split, like every run,
+and its test AUC appears in \cref{fig:roc}; it did not inform any choice.
 
 \subsection{GPU augmentation}
 Because a 96\,px patch is tiny, a CPU augmentation pipeline becomes the bottleneck on a laptop. We store each
@@ -189,10 +207,14 @@ average the D4-TTA probabilities of their members with equal weights.
 
 \subsection{Where does the model look? Two probes}
 \paragraph{Occlusion.} We score the full test split three times: unchanged; with the label window $C$
-replaced by the patch's mean colour (\emph{window hidden}); and with everything outside $C$ replaced by the mean
-colour (\emph{window only}). If AUC stays high with the window hidden, the model can infer the label from
-surrounding tissue. Both masks shift the input distribution, the second more than the first because it
-replaces eight ninths of the patch, so each AUC is a lower bound on what the visible region carries.
+replaced by a constant colour (\emph{window hidden}); and with everything outside $C$ replaced by that colour
+(\emph{window only}). The colour is the mean of the whole patch, so it carries a little information about
+the hidden region; a fill computed from the visible pixels only would avoid this \citep{rong2022road}. If AUC
+stays high with the window hidden, the surrounding tissue is sufficient to predict the label. This is a test of
+sufficiency, not of use: it does not show how much the model relies on the centre when the centre is visible.
+Both masks also shift the input distribution, the second more than the first because it replaces eight
+ninths of the patch \citep{hooker2019benchmark}. We report per-patch decision flips at threshold 0.5 and a
+paired bootstrap of the difference between the two models' AUC drops.
 
 \paragraph{Grad-CAM and the centre-mass ratio.} With $A\in\mathbb{R}^{K\times h\times w}$ the last feature
 map and $z$ the tumour logit, Grad-CAM \citep{selvaraju2017gradcam} computes
@@ -206,10 +228,14 @@ which we upsample to $96\times96$ and normalise to a maximum of one. The \emph{c
 \begin{equation}
 	\rho_C(L)=\frac{\sum_{(i,j)\in C} L_{ij}}{\sum_{i,j} L_{ij}}
 \end{equation}
-is the share of the map inside the label window; a spatially uniform map gives $\rho_C=1/9\approx0.111$. For
-the model-randomisation check \citep{adebayo2018sanity} we compute Grad-CAM for the same patches with the same
-architecture and random weights and report the Spearman rank correlation between the two maps. We analyse
-\res{camCnxN} class-balanced test patches per model.
+is the share of the map inside the label window; a spatially uniform map gives $\rho_C=1/9\approx0.111$.
+$\rho_C$ measures where the map points, not whether those pixels drive the output. Because each architecture
+has its own spatial bias, we also compare $\rho_C$ with its value for the same architecture with random
+weights. For the model-randomisation check \citep{adebayo2018sanity} we report the Spearman rank correlation
+between trained and random-weight maps. We analyse the same \res{camCnxN} class-balanced test patches for both
+models, without TTA. Maps whose ReLU output is zero everywhere have no defined $\rho_C$ and are left out; this
+happens for \res{rvEffEmpty} EfficientNet maps (\res{rvEffEmptyTN} of them true negatives) and
+\res{rvCnxEmpty} ConvNeXt maps.
 
 %==========================================================================================
 \section{Experimental Setup}
@@ -224,9 +250,12 @@ select any model. The competition test set consists of PCam validation and test 
 \paragraph{Metrics.} AUC is the primary metric (it is also the competition metric). We also report accuracy
 at threshold 0.5 and negative log-likelihood (NLL). Each test result has a 95\% percentile bootstrap interval
 over test patches (1,000 resamples; 500 for occlusion). Differences between two models are tested with a
-paired bootstrap on the same resamples. Patches from one slide are correlated, so these intervals capture patch
-sampling noise only and are narrower than slide-level intervals would be. They also do not include training
-noise, which we measure separately with three seeds.
+paired bootstrap on the same resamples. Patches from one slide are correlated, and PCam's test split also
+contains some duplicate images, so these intervals capture patch sampling noise only and are narrower than
+slide-level intervals would be. They also leave out training noise, which is larger: the intervals of the
+three ConvNeXt-T seeds do not all overlap (seed 1: \res{rvSeedOneAuc} [\res{rvSeedOneLo}, \res{rvSeedOneHi}];
+seed 2: \res{rvSeedTwoAuc} [\res{rvSeedTwoLo}, \res{rvSeedTwoHi}]). We therefore read single-seed differences
+against the seed spread, not against these intervals alone.
 
 \paragraph{Hardware.} Local runs used one NVIDIA GeForce RTX 4060 Laptop GPU (8\,GB) under Windows 11, PyTorch
 2.14 \citep{paszke2019pytorch} and timm 1.0.31. One ConvNeXt-Tiny run took \res{mainTrainHours}\,h including the
@@ -252,8 +281,11 @@ T4 GPU; it was launched before the pilot finished and uses the 6-epoch schedule.
 and adding EfficientNet-B2 gives \res{ensEnsBAuc} [\res{ensEnsBAucCiLo}, \res{ensEnsBAucCiHi}]. All
 configurations exceed the 0.963 AUC listed for P4M-DenseNet, but accuracy at the default threshold of 0.5 is
 not higher (\res{mainAccTTA}\% for ConvNeXt-T): sensitivity is \res{mainSens}\% against a specificity of
-\res{mainSpec}\%, so at 0.5 the model misses many test positives while still ranking them well; a threshold
-chosen on validation would be needed for a fair accuracy comparison. \Cref{fig:curves} shows that validation AUC peaks
+\res{mainSpec}\%, so at 0.5 the model misses many test positives while still ranking them well. The low
+sensitivity is already visible on validation (\res{rvValSensHalf}\% at 0.5). Choosing the threshold on
+validation (Youden's $J$, mean \res{rvThr} over seeds) gives \res{rvSensVal}\% sensitivity,
+\res{rvSpecVal}\% specificity and \res{rvAccVal}\% accuracy on test. These are patch-level operating points;
+a slide-level diagnosis would need aggregation and its own threshold. \Cref{fig:curves} shows that validation AUC peaks
 in the first or second epoch, and \cref{fig:roc} the ROC curves.
 
 \begin{figure*}[!t]
@@ -296,8 +328,9 @@ this scale; this agrees with participants who saw no gain from stain normalisati
 \begin{figure}[!htb]
 	\centering
 	\IfFileExists{figures/occlusion.pdf}{\includegraphics[width=\linewidth]{figures/occlusion.pdf}}{\textbf{[figure pending]}}
-	\caption{Occlusion on the PCam test split (seed 0, D4 TTA, 95\% bootstrap intervals). Hiding the
-	label-defining window costs little; showing only the window costs a lot.}
+	\caption{Occlusion on the PCam test split (seed 0, D4 TTA, 95\% patch bootstrap intervals). The masked
+	region is filled with the patch's mean colour. Hiding the label-defining window costs little; showing only
+	the window costs a lot.}
 	\label{fig:occ}
 \end{figure}
 
@@ -305,36 +338,58 @@ this scale; this agrees with participants who saw no gain from stain normalisati
 \res{occCnxNoCentre} [\res{occCnxNoCentreLo}, \res{occCnxNoCentreHi}] and that of EfficientNet-B2 from
 \res{occEffFull} to \res{occEffNoCentre} [\res{occEffNoCentreLo}, \res{occEffNoCentreHi}]. Showing only the
 window lowers them to \res{occCnxCentreOnly} and \res{occEffCentreOnly} (\cref{fig:occ}). A patch's label can
-thus be predicted almost as well without the 32$\times$32 pixels that define it. This is plausible: tumour
-regions are contiguous, so tumour in the surrounding tissue strongly predicts tumour in the centre. It also
-means that these models are not, strictly, answering the question the label asks.
+thus be predicted almost as well without the 32$\times$32 pixels that define it. Hiding the window changes
+the decision at 0.5 for \res{rvCnxFlip}\% of patches for ConvNeXt-T and \res{rvEffFlip}\% for EfficientNet-B2;
+it also turns \res{rvCnxNegToPos}\% and \res{rvEffNegToPos}\% of negative patches positive, which points to an
+effect of the fill itself, at least for ConvNeXt-T.
+
+Three explanations fit these numbers and our probe cannot separate them. Tumour regions are contiguous, so
+tumour around the window usually means tumour in it, and a model may use either or both (redundant evidence).
+Tissue type also differs between classes: many negatives in \cref{fig:cam} are fat or loose stroma with few
+cells, a cue that does not need the centre. Finally, the window-only condition replaces most of the patch and
+is far from the training distribution, so its low AUC partly measures the mask. What the probe does show is
+that the surround is sufficient, which matters for the Grad-CAM comparison below and for any use in which the
+centre itself must be judged.
 
 \begin{figure*}[!t]
 	\centering
 	\IfFileExists{figures/gradcam_examples.pdf}{\includegraphics[width=\linewidth]{figures/gradcam_examples.pdf}}{\textbf{[figure pending]}}
-	\caption{Grad-CAM of ConvNeXt-T (seed 0) on PCam test patches: the most confident true positives (TP) and true
-	negatives (TN) and the most confident errors (FP, FN). Middle row: trained network. Bottom row: the same
-	architecture with random weights. The blue square is the 32$\times$32 label window.}
+	\caption{Grad-CAM of ConvNeXt-T (seed 0, no TTA) on PCam test patches, chosen as the most confident true
+	positives (TP) and true negatives (TN) and the most confident errors (FP, FN), so they are not typical
+	cases. Middle row: trained network. Bottom row: the same architecture with random weights. The blue square
+	is the 32$\times$32 label window.}
 	\label{fig:cam}
 \end{figure*}
 
 \paragraph{Grad-CAM.} For ConvNeXt-T, the mean centre-mass ratio on true positives is \res{camCnxTP}, close to
-the 0.111 of a uniform map, and only \res{camCnxTPAbove}\% of true positives exceed the uniform value. The maps
-spread over tumour nuclei across the whole patch (\cref{fig:cam}), which matches the occlusion result. For
-EfficientNet-B2, the ratio on true positives is \res{camEffTP} and \res{camEffTPAbove}\% exceed the uniform
-value, so by this measure its explanations look centre-focused, yet occlusion shows that it depends on the
-window even less than ConvNeXt-T (hiding the window costs it \res{occEffDrop} AUC against \res{occCnxDrop}). Both pass the model-randomisation check: the Spearman correlation between
-trained and random-weight maps is \res{camCnxRho} for ConvNeXt-T and \res{camEffRho} for EfficientNet-B2, and
-random-weight maps put \res{camCnxRand} and \res{camEffRand} of their mass in the window. The most confident
-false positives in \cref{fig:cam} are dense lymphocyte clusters, a known source of confusion with tumour.
+the 0.111 of a uniform map and \res{rvCnxTPMinusRand} above its random-weight value of \res{camCnxRand}; only
+\res{camCnxTPAbove}\% of true positives exceed the uniform value. The maps spread over nuclei across the whole
+patch (\cref{fig:cam}). For EfficientNet-B2, the ratio on true positives is \res{camEffTP},
+\res{rvEffTPMinusRand} above its random-weight value of \res{camEffRand}, and \res{rvEffTPAboveRand}\% of true
+positives exceed that value (\cref{fig:ratio}), so by this measure its maps look centre-focused. On the
+\res{rvPairN} patches that both models classify as true positives, the ratio is \res{rvPairEff} for
+EfficientNet-B2 against \res{rvPairCnx} for ConvNeXt-T (difference \res{rvPairDiff}, 95\% CI \res{rvPairDiffLo}
+to \res{rvPairDiffHi}). Occlusion ranks the two models the other way: hiding the window costs EfficientNet-B2
+\res{rvEffDrop} AUC and ConvNeXt-T \res{rvCnxDrop}, a difference of \res{rvDropDiff} (paired bootstrap 95\% CI
+\res{rvDropDiffLo} to \res{rvDropDiffHi}). That interval covers test sampling only. It is of the same order as
+the seed-to-seed spread of ConvNeXt-T's full-patch AUC (\res{mainAucRange}), and we have one seed of each model
+in this analysis, so the ordering of the drops is suggestive rather than established. The two measures also
+answer different questions: $\rho_C$ is computed on intact patches, and occlusion asks what happens without
+the centre. A per-patch link between them, and more seeds, would make the comparison direct. Both models pass
+the model-randomisation check: the Spearman correlation between trained and random-weight maps is
+\res{camCnxRho} for ConvNeXt-T and \res{camEffRho} for EfficientNet-B2. The most confident false positives in
+\cref{fig:cam} are dense, dark-staining tissue, and their trained maps are brightest outside the window; we
+did not have these patches reviewed by a pathologist and do not claim what tissue they show.
 
-\begin{figure}[!htb]
+\begin{figure*}[!t]
 	\centering
-	\IfFileExists{figures/centre_ratio_hist.pdf}{\includegraphics[width=\linewidth]{figures/centre_ratio_hist.pdf}}{\textbf{[figure pending]}}
-	\caption{Distribution of the Grad-CAM centre-mass ratio $\rho_C$ of ConvNeXt-T on tumour and normal test
-	patches. The dashed line is a uniform map.}
+	\IfFileExists{figures/centre_ratio_hist.pdf}{\includegraphics[width=0.92\linewidth]{figures/centre_ratio_hist.pdf}}{\textbf{[figure pending]}}
+	\caption{Distribution of the Grad-CAM centre-mass ratio $\rho_C$ on the same \res{camCnxN} tumour and normal
+	test patches for both models (seed 0, no TTA). Dashed: uniform map (1/9). Dotted: mean for the same
+	architecture with random weights. EfficientNet-B2 maps that are zero everywhere (mostly true negatives) have
+	no $\rho_C$ and are not shown.}
 	\label{fig:ratio}
-\end{figure}
+\end{figure*}
 
 \subsection{Kaggle leaderboard}
 \begin{table*}[!t]
@@ -358,7 +413,8 @@ false positives in \cref{fig:cam} are dense lymphocyte clusters, a known source 
 \end{table*}
 \Cref{tab:kaggle} lists our late submissions. On the competition data, the random holdout kept improving until
 the last of six epochs (holdout AUC above 0.997), unlike PCam's slide-disjoint validation, which peaked after
-one or two epochs. A holdout that shares slides with training rewards memorising slide appearance.
+one or two epochs. A holdout that shares slides with training can reward memorising slide appearance, though
+with these runs we cannot separate this from the effect of the longer schedule.
 
 \paragraph{Where the competition test set comes from.} Matching exact byte hashes, \res{ovValidN} of the
 \res{kaggleNTest} competition test images are PCam validation images, \res{ovTestN} are PCam test images and
@@ -366,13 +422,16 @@ one or two epochs. A holdout that shares slides with training rewards memorising
 labels reproduces the leaderboard: the PCam-validation part gives the public score and the PCam-test part the
 private score, to within 0.0001 AUC for every submission in \cref{tab:kaggle}. Two consequences follow. First,
 the PCam-trained models chose their epoch on PCam validation, which is the public part, so their public scores
-are not clean. Second, the private part is untouched by every selection step we made, so it supports a fair
-comparison: there, PCam-selected ConvNeXt-T beats the Kaggle-selected one by \res{subDiffConvnext} AUC (95\%
+are not clean. Second, the private part is untouched by every selection step we made, so it gives a clean
+comparison of our two pipelines: there, PCam-selected ConvNeXt-T beats the Kaggle-selected one by \res{subDiffConvnext} AUC (95\%
 paired bootstrap CI \res{subDiffConvnextLo} to \res{subDiffConvnextHi}), EfficientNet-B2 by
 \res{subDiffEffnet} (\res{subDiffEffnetLo} to \res{subDiffEffnetHi}) and the PCam-trained four-model ensemble
-beats the Kaggle-trained pair by \res{subDiffEns} (\res{subDiffEnsLo} to \res{subDiffEnsHi}). The comparison
-still mixes selection split with schedule (six against three epochs) and with the duplicate removal in the
-competition training set. Adding the two Kaggle-trained models did not help: the pre-committed final six-model
+beats the Kaggle-trained pair by \res{subDiffEns} (\res{subDiffEnsLo} to \res{subDiffEnsHi}). These are
+differences between whole pipelines, not the effect of the selection split alone. The pipelines also differ in
+schedule (six against three epochs; both Kaggle runs kept their last epoch), in training data (PCam train
+against the de-duplicated competition data minus a 10\% holdout), in ensemble size (four against two models)
+and in seeds (one Kaggle run per architecture), and the intervals cover test sampling only. A controlled test
+would train on the same data with the same schedule and change only the selection split. Adding the two Kaggle-trained models did not help: the pre-committed final six-model
 ensemble scores \res{kaggleAllSixPrivate} private AUC, against \res{kagglePcamFourPrivate} for the PCam-trained
 four alone. Both lie between the 0.974 final private score and the 0.9805 private score before post-processing
 that \citet{chen2019writeup} reports for one competition solution.
@@ -380,17 +439,23 @@ that \citet{chen2019writeup} reports for one competition solution.
 %==========================================================================================
 \section{Discussion}
 The PCam label rule lets us ask a sharper question than whether a heat map looks reasonable. The answer is
-that both architectures read the label mostly from context, and that Grad-CAM reports this for one of them but
-not for the other. Passing the model-randomisation test did not distinguish the two cases; occlusion did. For a
-review tool, this argues for pairing saliency maps with a cheap intervention check whenever the region of
-interest is known, rather than trusting the map's appearance.
+that for both architectures the context alone is almost as predictive as the full patch, and that Grad-CAM's
+centre focus does not follow how much each model loses without the centre. Passing the model-randomisation test
+did not reveal this. When a reference region is known, as in annotated validation sets, a cheap intervention
+check can be run next to the saliency maps rather than trusting their appearance. In routine review such a
+region is usually not known, and whether intervention summaries help pathologists more than heat maps would
+need a reader study, which we did not do.
 
 Reliance on context is not necessarily harmful in a slide-level pipeline, where neighbouring patches overlap
 and tumour is contiguous. It does matter when patch predictions are used to delineate tumour boundaries or to
-detect isolated tumour cells, where the centre is exactly what counts. The competition history illustrates the
+detect isolated tumour cells and micrometastases, where the centre is exactly what counts, and for normal
+tissue next to tumour, which a context-driven model may call positive. The patients who bear these errors are
+not the ones a high average AUC describes; we did not stratify errors by tumour size or position, which would
+need the Camelyon16 annotations. The competition history illustrates the
 risk of reasoning about the centre without checking: a rule that set white-centred patches to negative looked
-safe on the public leaderboard but cost about 0.006 private AUC \citep{chen2019writeup}. The occlusion probe
-would have shown on held-out data that the centre's appearance alone is a weak signal.
+safe on the public leaderboard but cost about 0.006 private AUC \citep{chen2019writeup}. A probe like ours,
+run on held-out data before such a rule is adopted, is one cheap way to test what the centre's appearance
+alone predicts.
 
 Two practical observations concern model selection. First, on PCam the best validation AUC came early and later
 epochs over-fitted, so short schedules with EMA weights were both faster and better. Second, the seed-to-seed
@@ -401,14 +466,18 @@ should be read with care, and ensembling seeds is a reliable way to gain accurac
 \section{Limitations}
 \begin{itemize}
 	\item All results are patch-level. We do not aggregate to slides or patients, and the bootstrap intervals
-	ignore within-slide correlation.
+	ignore within-slide correlation and duplicate test images; seed-to-seed differences exceed them.
 	\item PCam comes from two Dutch centres in Camelyon16; we do not test other scanners, stains or organs.
 	\item The ablations use a single seed; their intervals reflect test sampling, not training variance.
-	\item Occlusion with a mean-colour fill shifts the input distribution; other fills (blur, inpainting) may
-	give different numbers, and we did not retrain with masked inputs.
-	\item Grad-CAM is coarse ($6\times6$ feature map) and is one saliency method among many.
-	\item The Kaggle models used the 6-epoch schedule and a random holdout, so the Kaggle comparison mixes two
-	differences (schedule and selection split). Late submissions are not ranked, and because the competition
+	\item Occlusion measures sufficiency, not use. The whole-patch mean fill leaks a little information about
+	the hidden region and shifts the input distribution; we did not try other fills (visible-pixel mean, blur,
+	inpainting), an equal-area off-centre control, swapping in a centre from a patch of the other class, or
+	retraining with masked inputs.
+	\item The occlusion and Grad-CAM analyses use one seed per architecture and two architectures. Grad-CAM is
+	coarse ($6\times6$ feature map), computed without TTA, and is one saliency method among many; the
+	centre-mass ratio is a localisation measure, not a faithfulness metric such as deletion curves.
+	\item The Kaggle comparison is between whole pipelines that differ in selection split, schedule, training
+	data, ensemble size and seeds. Late submissions are not ranked, and because the competition
 	test labels are public through PCam, leaderboard scores are only meaningful for models that never saw them.
 	\item This is a research benchmark, not a medical device, and has not been evaluated by pathologists.
 \end{itemize}
@@ -417,16 +486,19 @@ should be read with care, and ensembling seeds is a reliable way to gain accurac
 \section{Conclusion}
 Fine-tuned ImageNet backbones with GPU-side augmentation reach a PCam test AUC of \res{mainAucTTA} on a single
 laptop GPU, and a small ensemble reaches \res{ensEnsBAuc}. Because the PCam label is defined by the patch
-centre, we could test where these models look: they predict the label almost as well with the centre hidden,
-and Grad-CAM shows this for one architecture but hides it for another. We recommend checking saliency maps
-against interventions whenever the evidence region is known, and we release the code and notebooks to make that
-check routine.
+centre, we could test where these models look: the tissue around the centre predicts the label almost as well
+as the full patch, and the model whose Grad-CAM maps look more centre-focused is the one that loses less when
+the centre is hidden. We suggest checking saliency maps against interventions whenever the evidence region is
+known, and we release the code, predictions and notebooks so that the open questions above (other fills,
+more seeds, slide-level intervals) can be checked.
 
 \section*{AI-Use Disclosure}
 Claude (Opus 5.5, Anthropic), accessed through Claude Code, was used to write and debug code, run experiments
 under the author's supervision, generate figures, and draft and edit parts of the manuscript. The author
 designed the study, directed all work, verified the code, results and every reference, and takes full
-responsibility for the content of this paper.
+responsibility for the content of this paper. Before this version, the manuscript was given a simulated
+five-reviewer critique generated by Claude with the academic-paper-reviewer skill; the reports are in
+\texttt{docs/review/} and the revisions respond to them. This simulated review is not peer review.
 
 \section*{Code and Data Availability}
 Code, configurations, run logs, predictions and both notebooks:
@@ -450,6 +522,8 @@ tables and every number in this paper are rebuilt from those files by \texttt{sc
 \texttt{scripts/make\_figures.py} and \texttt{scripts/make\_paper\_numbers.py}. The occlusion probe is
 \texttt{scripts/occlusion\_analysis.py}, the Grad-CAM analysis \texttt{scripts/gradcam\_analysis.py}, and the
 Kaggle predictions \texttt{scripts/predict\_kaggle.py}, and the competition test overlap and clean comparison
-\texttt{scripts/overlap\_check.py}.
+\texttt{scripts/overlap\_check.py}. The flip rates, the paired bootstrap of the occlusion drops, the paired
+Grad-CAM comparison and the validation-chosen thresholds come from saved predictions via
+\texttt{scripts/review\_analysis.py}.
 
 \end{document}

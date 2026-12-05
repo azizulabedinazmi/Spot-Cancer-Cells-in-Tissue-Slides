@@ -27,3 +27,18 @@ The author must re-open every link before submission.
 | wightman2019timm | PyTorch Image Models | Wightman | 2019 | github.com/huggingface/pytorch-image-models, concept DOI 10.5281/zenodo.4414861 | yes (Zenodo API) | software, pretrained weights |
 | liu2017gigapixel | Detecting Cancer Metastases on Gigapixel Pathology Images | Liu, Gadepalli, Norouzi, Dahl, ... | 2017 | arXiv:1703.02442 | yes (arXiv API) | Camelyon16 patch classifiers |
 | chen2024uni | A General-Purpose Self-Supervised Model for Computational Pathology | Chen, Ding, Lu, Williamson, ... | 2023 | arXiv:2308.15474 | yes (arXiv API) | pathology foundation models (no numbers quoted) |
+
+## Added 2026-12-05 (simulated review, docs/review/)
+
+| key | title | authors | year | identifier | verified | used for |
+|---|---|---|---|---|---|---|
+| zeiler2014visualizing | Visualizing and Understanding Convolutional Networks | Zeiler, Fergus | 2014 | doi:10.1007/978-3-319-10590-1_53, arXiv:1311.2901 | yes (Crossref, arXiv API) | occlusion sensitivity |
+| samek2017evaluating | Evaluating the Visualization of What a Deep Neural Network Has Learned | Samek, Binder, Montavon, Lapuschkin, Muller | 2017 | doi:10.1109/TNNLS.2016.2599820 | yes (Crossref) | region perturbation |
+| petsiuk2018rise | RISE | Petsiuk, Das, Saenko | 2018 | arXiv:1806.07421 | yes (arXiv API) | deletion/insertion |
+| hooker2019benchmark | A Benchmark for Interpretability Methods in Deep Neural Networks | Hooker, Erhan, Kindermans, Kim | 2019 | arXiv:1806.10758 (comment: NeurIPS 2019) | yes (arXiv API) | ROAR, masking shift |
+| rong2022road | A Consistent and Efficient Evaluation Strategy for Attribution Methods | Rong, Leemann, Borisov, Kasneci, Kasneci | 2022 | arXiv:2202.00449 (comment: ICML 2022) | yes (arXiv API) | ROAD, fill leakage |
+| jacovi2020faithfulness | Towards Faithfully Interpretable NLP Systems | Jacovi, Goldberg | 2020 | doi:10.18653/v1/2020.acl-main.386 | yes (Crossref) | plausibility vs faithfulness |
+| geirhos2020shortcut | Shortcut learning in deep neural networks | Geirhos et al. (7) | 2020 | doi:10.1038/s42256-020-00257-z | yes (Crossref, arXiv API) | shortcut framing |
+| litjens2018camelyon | 1399 H&E-stained sentinel lymph node sections ...: the CAMELYON dataset | Litjens et al. | 2018 | doi:10.1093/gigascience/giy065 | yes (Crossref) | Camelyon data source |
+
+Correction: the Camelyon16 JAMA abstract (PubMed 29234806) gives 270 training and 129 test whole-slide images (399), and says the best algorithm beat 11 pathologists working with a time constraint; the text was changed to match.

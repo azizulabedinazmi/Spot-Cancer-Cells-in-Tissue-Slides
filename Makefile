@@ -19,6 +19,7 @@ eval:
 	$(PY) scripts/gradcam_analysis.py --ckpt checkpoints/convnext_tiny_192_seed0/best.pt --data $(DATA) --out results/gradcam_convnext_tiny_192_seed0
 	$(PY) scripts/gradcam_analysis.py --ckpt checkpoints/effnet_b2_192_seed0/best.pt --data $(DATA) --out results/gradcam_effnet_b2_192_seed0
 figures:
+	$(PY) scripts/review_analysis.py
 	$(PY) scripts/make_figures.py --data $(DATA)
 	$(PY) scripts/make_paper_numbers.py
 	$(PY) scripts/make_readme_assets.py
