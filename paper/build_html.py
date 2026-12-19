@@ -457,7 +457,7 @@ def page(title, subtitle, meta, body, toc):
 <h1>{title}</h1>
 <p class="sub">{subtitle}</p>
 <p class="who"><a href="https://orcid.org/0009-0003-5269-6900"><span class="idb">iD</span>Azizul Abedin Azmi</a>
-<span class="aff">Independent Researcher, Dhaka, Bangladesh</span></p>
+<span class="aff">Dhaka, Bangladesh</span></p>
 <div class="btns">
 <a class="pdf" href="cancerspot_paper.pdf">PDF</a>
 <a href="{REPO}">Code on GitHub</a>
