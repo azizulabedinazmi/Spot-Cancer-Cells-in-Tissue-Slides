@@ -25,7 +25,7 @@ checkpoints/
 COMMIT
 *.seen
 
-# LaTeX build files (paper/cancerspot_paper.pdf is the shipped PDF)
+# LaTeX build files (Spot-Cancer-Cells-Paper.pdf is the shipped PDF)
 paper/main.pdf
 paper/*.aux
 paper/*.bbl

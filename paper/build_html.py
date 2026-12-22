@@ -459,7 +459,7 @@ def page(title, subtitle, meta, body, toc):
 <p class="who"><a href="https://orcid.org/0009-0003-5269-6900"><span class="idb">iD</span>Azizul Abedin Azmi</a>
 <span class="aff">Dhaka, Bangladesh</span></p>
 <div class="btns">
-<a class="pdf" href="cancerspot_paper.pdf">PDF</a>
+<a class="pdf" href="../Spot-Cancer-Cells-Paper.pdf">PDF</a>
 <a href="{REPO}">Code on GitHub</a>
 <a href="{meta["kaggle"]}">Kaggle notebook</a>
 <a href="{REPO}/tree/main/notebooks">Notebooks</a>
